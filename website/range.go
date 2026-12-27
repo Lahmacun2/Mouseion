@@ -14,45 +14,45 @@ type rankedField struct {
 }
 
 var rankedFields = map[string]rankedField{
-	"type":         {filter: " AND is_person = 1", minAmount: 210, rows: 1993},
-	"fieldOfWork":  {minAmount: 100, rows: 977},
+	"type":         {filter: " AND is_person = 1", minAmount: 722, rows: 1000},
+	"fieldOfWork":  {minAmount: 97, rows: 997},
 	"interestedIn": {minAmount: 2, rows: 870},
 	"influencedBy": {minAmount: 4, rows: 979},
 	"beliefSystem": {minAmount: 1, rows: 904},
 }
 
 var eventRankedFields = map[string]rankedField{
-	"type":        {filter: " AND is_event = 1", minAmount: 100, rows: 406},
+	"type":        {filter: " AND is_event = 1", minAmount: 50, rows: 994},
 	"follows":     {minAmount: 3, rows: 778},
 	"partOf":      {minAmount: 62, rows: 994},
-	"participant": {minAmount: 69, rows: 974},
-	"winner":      {minAmount: 34, rows: 947},
+	"participant": {minAmount: 68, rows: 1014},
+	"winner":      {minAmount: 33, rows: 1004},
 }
 
 var workRankedFields = map[string]rankedField{
-	"type":      {filter: " AND is_creative_work = 1", minAmount: 50, rows: 1695},
-	"creator":   {minAmount: 100, rows: 802},
-	"performer": {minAmount: 80, rows: 1094},
-	"publisher": {minAmount: 20, rows: 845},
-	"about":     {minAmount: 25, rows: 1023},
-	"director":  {minAmount: 25, rows: 1036},
-	"musicBy":   {minAmount: 30, rows: 1139},
+	"type":      {filter: " AND is_creative_work = 1", minAmount: 153, rows: 999},
+	"creator":   {minAmount: 86, rows: 1002},
+	"performer": {minAmount: 83, rows: 1008},
+	"publisher": {minAmount: 16, rows: 1021},
+	"about":     {minAmount: 26, rows: 986},
+	"director":  {minAmount: 26, rows: 975},
+	"musicBy":   {minAmount: 33, rows: 1008},
 }
 
 var placeRankedFields = map[string]rankedField{
-	"type":       {filter: " AND is_place = 1", minAmount: 500, rows: 1355},
-	"namedAfter": {minAmount: 30, rows: 1105},
-	"neighbor":   {minAmount: 20, rows: 944},
-	"ownedBy":    {minAmount: 20, rows: 840},
-	"memberOf":   {minAmount: 50, rows: 1195},
+	"type":       {filter: " AND is_place = 1", minAmount: 894, rows: 1001},
+	"namedAfter": {minAmount: 33, rows: 996},
+	"neighbor":   {minAmount: 19, rows: 1040},
+	"ownedBy":    {minAmount: 17, rows: 991},
+	"memberOf":   {minAmount: 61, rows: 995},
 }
 
 var organizationRankedFields = map[string]rankedField{
-	"type":        {filter: " AND is_organization = 1", minAmount: 500, rows: 867},
-	"memberOf":    {minAmount: 50, rows: 1195},
-	"ownedBy":     {minAmount: 20, rows: 840},
-	"award":       {minAmount: 200, rows: 930},
-	"fieldOfWork": {minAmount: 100, rows: 977},
+	"type":        {filter: " AND is_organization = 1", minAmount: 409, rows: 1001},
+	"memberOf":    {minAmount: 61, rows: 995},
+	"ownedBy":     {minAmount: 17, rows: 991},
+	"award":       {minAmount: 185, rows: 1001},
+	"fieldOfWork": {minAmount: 97, rows: 997},
 }
 
 func rangeOffset(rows, from int) int {

@@ -58,10 +58,11 @@ After re-indexing by hand, always restart the server (`qlever stop && qlever sta
 | `only_work_additions.txt` | Creative work, comment and type per line, assigned from comments, library shelfmarks, ISBNs and page counts; delete the zip after editing |
 | `work_type_iris.txt` | IRI of each type used in `only_work_additions.txt` |
 | `connection_count_predicates.txt` | Predicates counted by `connectionCount`, one per line |
+| `suppressed_event_type_iris.txt` | Event types whose `connectionCount` is halved |
 
 ### Connection count
 
-For each person, event, creative work, organization and place: the number of different predicates on its outgoing links plus the number of different predicates on its incoming links, using the predicates in `connection_count_predicates.txt`. 100 incoming `partOf` links count as 1. Self-links are not counted. Unconnected entities get `0`.
+For each person, event, creative work, organization and place: the number of different predicates on its outgoing links plus the number of different predicates on its incoming links, using the predicates in `connection_count_predicates.txt`. 100 incoming `partOf` links count as 1. Self-links are not counted. Unconnected entities get `0`. The count is halved (rounded down) for entities with at least one type in `suppressed_event_type_iris.txt`: the classes under "Sports and games", "Festivals and celebrations" and "Event formats" in the full event hierarchy.
 
 `add_connection_count.py --preview NAME` shows the count for an entity without writing anything. After editing the list or the script, delete the zip and run `reproduce.sh`.
 
@@ -83,14 +84,14 @@ Templates and static files are built into the program, so restart it after chang
 | URL | Purpose |
 |---|---|
 | `/` | Home page with two API test buttons |
-| `/people`, `/events`, `/works`, `/places`, `/organizations` | Person, event, creative work, place and organization search |
+| `/person`, `/events`, `/works`, `/places`, `/organizations` | Person, event, creative work, place and organization search |
 | `/entity?iri=…` | All triples of one entity, as subject and as object |
 | `/person-hierarchy`, `/event-hierarchy`, `/creative-work-hierarchy`, `/place-hierarchy`, `/organization-hierarchy` | Types used more than 100 times, grouped into categories |
 | `/person-hierarchy-full`, `/event-hierarchy-full`, `/creative-work-hierarchy-full`, `/place-hierarchy-full`, `/organization-hierarchy-full` | All types |
 
 | API | Returns |
 |---|---|
-| `/api/people?birthPlace=Germany&sort=importance` | 20 people per page with their English comments, and the total |
+| `/api/person?birthPlace=Germany&sort=importance` | 20 people per page with their English comments, and the total |
 | `/api/events?location=Germany&startDate_from=1900` | 20 events per page with their English comments, and the total |
 | `/api/works?creator=Pablo+Picasso` | 20 creative works per page with their English comments, and the total |
 | `/api/places?location=Germany` | 20 places per page with their English comments, and the total |
@@ -109,7 +110,7 @@ The search endpoints take `page`, starting at 1.
 | `main.go` | Server and routes |
 | `kinds.go` | What differs between person and event pages |
 | `form.go` | Fields of the two search forms and their grouping |
-| `people.go` | Query builder for both searches |
+| `person.go` | Query builder for both searches |
 | `suggest.go`, `random.go`, `range.go` | Autocomplete, randomize and slider options, including their limits |
 | `entity.go` | Single entity page |
 | `hierarchy.go`, `categories.go` | Hierarchy pages and their categories |
@@ -140,7 +141,7 @@ With QLever running:
 cd website && go test -v
 ```
 
-The 50 cases in `testdata/people_cases.json` compare the person search with hand-written SPARQL. `tmp/update_people_cases.py` recalculates the expected results for the same inputs, and `tmp/gen_people_cases.py` creates new cases. Run both from the project root. Where more than 20 people match, the test only checks that the first page has 20 and that all of them match. Sorting by importance and the event search have no tests.
+The 50 cases in `testdata/person_cases.json` compare the person search with hand-written SPARQL. `tmp/update_people_cases.py` recalculates the expected results for the same inputs, and `tmp/gen_people_cases.py` creates new cases. Run both from the project root. Where more than 20 people match, the test only checks that the first page has 20 and that all of them match. Sorting by importance and the event search have no tests.
 
 ## Data
 

@@ -14,7 +14,7 @@ type categoryRule struct {
 	pattern  *regexp.Regexp
 }
 
-var peopleCategories = categorySet{order: []string{
+var personCategories = categorySet{order: []string{
 	"Sports and games",
 	"Arts, design and crafts",
 	"Music and dance",

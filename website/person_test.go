@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-type peopleCase struct {
+type personCase struct {
 	Name        string            `json:"name"`
 	Params      map[string]string `json:"params"`
 	Total       int               `json:"total"`
@@ -20,13 +20,13 @@ type peopleCase struct {
 	ManualQuery string            `json:"manual_query"`
 }
 
-func loadPeopleCases(t *testing.T) []peopleCase {
+func loadPersonCases(t *testing.T) []personCase {
 	t.Helper()
-	data, err := os.ReadFile("testdata/people_cases.json")
+	data, err := os.ReadFile("testdata/person_cases.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	var cases []peopleCase
+	var cases []personCase
 	if err := json.Unmarshal(data, &cases); err != nil {
 		t.Fatal(err)
 	}
@@ -58,8 +58,8 @@ func countMatches(t *testing.T, s *server, manualQuery string, people []string) 
 	return len(result.Results.Bindings)
 }
 
-func TestPeopleCasesCoverEveryField(t *testing.T) {
-	cases := loadPeopleCases(t)
+func TestPersonCasesCoverEveryField(t *testing.T) {
+	cases := loadPersonCases(t)
 	if len(cases) != 50 {
 		t.Errorf("got %d cases, want 50", len(cases))
 	}
@@ -79,49 +79,49 @@ func TestPeopleCasesCoverEveryField(t *testing.T) {
 	}
 }
 
-func TestPeopleEndpointMatchesManualQueries(t *testing.T) {
+func TestPersonEndpointMatchesManualQueries(t *testing.T) {
 	qleverURL := os.Getenv("QLEVER_URL")
 	if qleverURL == "" {
 		qleverURL = "http://localhost:9004"
 	}
 	s := &server{qleverURL: qleverURL, client: &http.Client{Timeout: 30 * time.Second}}
 
-	for _, c := range loadPeopleCases(t) {
+	for _, c := range loadPersonCases(t) {
 		t.Run(c.Name, func(t *testing.T) {
 			values := url.Values{}
 			for name, value := range c.Params {
 				values.Set(name, value)
 			}
 			rec := httptest.NewRecorder()
-			s.people(rec, httptest.NewRequest(http.MethodGet, "/api/people?"+values.Encode(), nil))
+			s.person(rec, httptest.NewRequest(http.MethodGet, "/api/person?"+values.Encode(), nil))
 			if rec.Code != http.StatusOK {
 				t.Fatalf("status %d: %s", rec.Code, strings.TrimSpace(rec.Body.String()))
 			}
 
 			var got struct {
-				People []string `json:"people"`
+				Person []string `json:"person"`
 				Query  string   `json:"query"`
 			}
 			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 				t.Fatal(err)
 			}
-			slices.Sort(got.People)
-			firstTen := got.People[:min(10, len(got.People))]
+			slices.Sort(got.Person)
+			firstTen := got.Person[:min(10, len(got.Person))]
 
-			if c.Total > peopleLimit {
-				if len(got.People) != peopleLimit {
-					t.Errorf("params: %v\ngot %d people, want %d\napi query:\n%s", c.Params, len(got.People), peopleLimit, got.Query)
+			if c.Total > searchLimit {
+				if len(got.Person) != searchLimit {
+					t.Errorf("params: %v\ngot %d people, want %d\napi query:\n%s", c.Params, len(got.Person), searchLimit, got.Query)
 				}
-				if matched := countMatches(t, s, c.ManualQuery, got.People); matched != len(got.People) {
+				if matched := countMatches(t, s, c.ManualQuery, got.Person); matched != len(got.Person) {
 					t.Errorf("params: %v\nonly %d of %d people match the manual query\napi query:\n%s\nmanual query:\n%s",
-						c.Params, matched, len(got.People), got.Query, c.ManualQuery)
+						c.Params, matched, len(got.Person), got.Query, c.ManualQuery)
 				}
 				return
 			}
 
-			if len(got.People) != c.Total || !slices.Equal(firstTen, c.FirstTen) {
+			if len(got.Person) != c.Total || !slices.Equal(firstTen, c.FirstTen) {
 				t.Errorf("params: %v\ngot %d people, first ten: %v\nwant %d people, first ten: %v\napi query:\n%s\nmanual query:\n%s",
-					c.Params, len(got.People), firstTen, c.Total, c.FirstTen, got.Query, c.ManualQuery)
+					c.Params, len(got.Person), firstTen, c.Total, c.FirstTen, got.Query, c.ManualQuery)
 			}
 		})
 	}

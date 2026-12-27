@@ -12,8 +12,8 @@ type pageKind struct {
 	ranked   map[string]rankedField
 }
 
-var peopleKind = pageKind{
-	name:     "people",
+var personKind = pageKind{
+	name:     "person",
 	variable: "?person",
 	root:     "schema:Person",
 	rootName: "Person",
@@ -73,7 +73,7 @@ func kindOf(r *http.Request) pageKind {
 	case organizationKind.name:
 		return organizationKind
 	}
-	return peopleKind
+	return personKind
 }
 
 func (k pageKind) typeFilter(name string) string {

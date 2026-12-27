@@ -5,7 +5,10 @@ import (
 	"slices"
 )
 
-const relatedLimit = 3
+const (
+	relatedLimit  = 3
+	narrowerLimit = 10
+)
 
 type related struct {
 	Parents  []string `json:"parents"`
@@ -30,14 +33,14 @@ func relatedQuery(kind pageKind, name, from, to string) string {
 		` GROUP BY o.label ORDER BY ` + amount + ` DESC, o.label LIMIT ?2`
 }
 
-func (s *server) relatedLabels(r *http.Request, query, value string) ([]string, error) {
-	rows, err := s.db.QueryContext(r.Context(), query, value, relatedLimit)
+func (s *server) relatedLabels(r *http.Request, query, value string, limit int) ([]string, error) {
+	rows, err := s.db.QueryContext(r.Context(), query, value, limit)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	labels := make([]string, 0, relatedLimit)
+	labels := []string{}
 	for rows.Next() {
 		var label string
 		if err := rows.Scan(&label); err != nil {
@@ -60,9 +63,9 @@ func (s *server) related(w http.ResponseWriter, r *http.Request) {
 
 	var result related
 	var err error
-	result.Parents, err = s.relatedLabels(r, relatedQuery(kind, name, "child_id", "parent_id"), value)
+	result.Parents, err = s.relatedLabels(r, relatedQuery(kind, name, "child_id", "parent_id"), value, relatedLimit)
 	if err == nil {
-		result.Children, err = s.relatedLabels(r, relatedQuery(kind, name, "parent_id", "child_id"), value)
+		result.Children, err = s.relatedLabels(r, relatedQuery(kind, name, "parent_id", "child_id"), value, narrowerLimit)
 	}
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "sqlite query failed", err)

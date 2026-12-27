@@ -221,3 +221,24 @@ select.range-options:hover {
   background: #e58fb5;
   border-color: #e58fb5;
 }
+
+label {
+  display: inline-block;
+  width: auto;
+}
+
+#backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  white-space: pre;
+  word-break: normal;
+  color: #262626;
+  background: transparent;
+  user-select: none;
+  pointer-events: none;
+}

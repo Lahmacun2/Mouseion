@@ -54,8 +54,8 @@ var eventForm = withSliders(eventRankedFields, searchForm{
 	},
 })
 
-var peopleForm = withSliders(rankedFields, searchForm{
-	Kind:        "people",
+var personForm = withSliders(rankedFields, searchForm{
+	Kind:        "person",
 	DefaultType: "Person",
 	Hierarchy:   "person",
 	Open: []fieldGroup{

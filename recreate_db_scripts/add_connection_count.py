@@ -108,7 +108,15 @@ def add_counts(work, endpoint, token, predicates):
         work.commit()
 
 
-def preview(endpoint, token, predicates, names):
+def suppress(work, endpoint, token, types):
+    print(f"halving entities of {len(types)} suppressed types", flush=True)
+    pattern = f"{values('?t', types)} ?e <{RDF_TYPE}> ?t ."
+    rows = stream(endpoint, token, "DISTINCT ?e", pattern)
+    work.executemany("UPDATE entity SET total = total / 2 WHERE iri = ?", ((row[0],) for row in rows))
+    work.commit()
+
+
+def preview(endpoint, token, predicates, names, types):
     for name in names:
         total = 0
         parts = []
@@ -118,6 +126,10 @@ def preview(endpoint, token, predicates, names):
             found = int(rows[0]["n"]["value"])
             total += found
             parts.append(f"{direction} {found}")
+        bound = f"{values('?t', types)} <{PREFIXES['yago']}{name}> <{RDF_TYPE}> ?t ."
+        if int(query(endpoint, token, f"SELECT (COUNT(?t) AS ?n) WHERE {{ {bound} }}")[0]["n"]["value"]):
+            total //= 2
+            parts.append("halved")
         print(f"{name}: {total} ({', '.join(parts)})")
 
 
@@ -140,6 +152,7 @@ def main():
     parser.add_argument("--db", default=ROOT / "assistant_db" / "assistant.db", type=Path)
     parser.add_argument("--out", default=ROOT / "ontology_db" / "yago-4.6-connection-count.zip", type=Path)
     parser.add_argument("--predicates", default=ROOT / "recreate_db_scripts" / "connection_count_predicates.txt", type=Path)
+    parser.add_argument("--suppressed", default=ROOT / "recreate_db_scripts" / "suppressed_event_type_iris.txt", type=Path)
     parser.add_argument("--preview", nargs="+", metavar="NAME")
     parser.add_argument("--access-token", default="yago-4.6")
     args = parser.parse_args()
@@ -147,8 +160,9 @@ def main():
     db = sqlite3.connect(f"file:{args.db.resolve()}?mode=ro", uri=True)
     predicates = read_predicates(args.predicates)
     print(f"{len(predicates)} predicates", flush=True)
+    suppressed = args.suppressed.read_text(encoding="utf-8").split()
     if args.preview:
-        preview(args.endpoint, args.access_token, predicates, args.preview)
+        preview(args.endpoint, args.access_token, predicates, args.preview, suppressed)
         return
 
     work_path = ROOT / "tmp" / "connection_count.db"
@@ -162,6 +176,7 @@ def main():
     try:
         collect_entities(db, work, args.endpoint, args.access_token)
         add_counts(work, args.endpoint, args.access_token, predicates)
+        suppress(work, args.endpoint, args.access_token, suppressed)
         write_zip(work, args.out)
     finally:
         work.close()

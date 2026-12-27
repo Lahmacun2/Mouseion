@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const peopleLimit = 20
+const searchLimit = 20
 
 const maxPage = 1000000
 
@@ -171,13 +171,13 @@ func buildSearchQuery(kind pageKind, values map[string][]string) (query, countQu
 	}
 	pattern := " WHERE {\n" + where.String() + "}"
 	query = prefixHeader() + "SELECT DISTINCT " + selected + pattern + suffix +
-		" LIMIT " + strconv.Itoa(peopleLimit) + " OFFSET " + strconv.Itoa((page-1)*peopleLimit)
+		" LIMIT " + strconv.Itoa(searchLimit) + " OFFSET " + strconv.Itoa((page-1)*searchLimit)
 	countQuery = prefixHeader() + "SELECT (COUNT(DISTINCT " + subject + ") AS ?total)" + pattern
 	return query, countQuery, nil
 }
 
-func (s *server) people(w http.ResponseWriter, r *http.Request) {
-	s.search(w, r, peopleKind)
+func (s *server) person(w http.ResponseWriter, r *http.Request) {
+	s.search(w, r, personKind)
 }
 
 func (s *server) events(w http.ResponseWriter, r *http.Request) {
@@ -221,11 +221,11 @@ func (s *server) search(w http.ResponseWriter, r *http.Request, kind pageKind) {
 		return
 	}
 
-	people := make([]string, 0, len(result.Results.Bindings))
+	iris := make([]string, 0, len(result.Results.Bindings))
 	for _, b := range result.Results.Bindings {
-		people = append(people, b[kind.variable[1:]].Value)
+		iris = append(iris, b[kind.variable[1:]].Value)
 	}
-	comments, ok := s.englishComments(w, r, people)
+	comments, ok := s.englishComments(w, r, iris)
 	if !ok {
 		return
 	}
@@ -233,7 +233,7 @@ func (s *server) search(w http.ResponseWriter, r *http.Request, kind pageKind) {
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{kind.name: people, "comments": comments, "total": total, "pageSize": peopleLimit, "query": query})
+	writeJSON(w, http.StatusOK, map[string]any{kind.name: iris, "comments": comments, "total": total, "pageSize": searchLimit, "query": query})
 }
 
 func (s *server) countResults(w http.ResponseWriter, r *http.Request, query string) (int, bool) {
@@ -263,12 +263,12 @@ func (s *server) countResults(w http.ResponseWriter, r *http.Request, query stri
 	return result.Results.Bindings[0].Total.Value, true
 }
 
-func (s *server) englishComments(w http.ResponseWriter, r *http.Request, people []string) (map[string]string, bool) {
-	comments := make(map[string]string, len(people))
-	if len(people) == 0 {
+func (s *server) englishComments(w http.ResponseWriter, r *http.Request, iris []string) (map[string]string, bool) {
+	comments := make(map[string]string, len(iris))
+	if len(iris) == 0 {
 		return comments, true
 	}
-	query := prefixHeader() + "SELECT ?person ?comment WHERE { VALUES ?person { <" + strings.Join(people, "> <") +
+	query := prefixHeader() + "SELECT ?person ?comment WHERE { VALUES ?person { <" + strings.Join(iris, "> <") +
 		"> } ?person rdfs:comment ?comment . FILTER(LANG(?comment) = \"en\") }"
 
 	resp, ok := s.queryQLever(w, r, query)
