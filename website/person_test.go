@@ -100,6 +100,7 @@ func TestPersonEndpointMatchesManualQueries(t *testing.T) {
 
 			var got struct {
 				Person []string `json:"person"`
+				More   bool     `json:"more"`
 				Query  string   `json:"query"`
 			}
 			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
@@ -109,8 +110,8 @@ func TestPersonEndpointMatchesManualQueries(t *testing.T) {
 			firstTen := got.Person[:min(10, len(got.Person))]
 
 			if c.Total > searchLimit {
-				if len(got.Person) != searchLimit {
-					t.Errorf("params: %v\ngot %d people, want %d\napi query:\n%s", c.Params, len(got.Person), searchLimit, got.Query)
+				if len(got.Person) != searchLimit || !got.More {
+					t.Errorf("params: %v\ngot %d people, more %t, want %d and more\napi query:\n%s", c.Params, len(got.Person), got.More, searchLimit, got.Query)
 				}
 				if matched := countMatches(t, s, c.ManualQuery, got.Person); matched != len(got.Person) {
 					t.Errorf("params: %v\nonly %d of %d people match the manual query\napi query:\n%s\nmanual query:\n%s",
@@ -119,7 +120,7 @@ func TestPersonEndpointMatchesManualQueries(t *testing.T) {
 				return
 			}
 
-			if len(got.Person) != c.Total || !slices.Equal(firstTen, c.FirstTen) {
+			if got.More || len(got.Person) != c.Total || !slices.Equal(firstTen, c.FirstTen) {
 				t.Errorf("params: %v\ngot %d people, first ten: %v\nwant %d people, first ten: %v\napi query:\n%s\nmanual query:\n%s",
 					c.Params, len(got.Person), firstTen, c.Total, c.FirstTen, got.Query, c.ManualQuery)
 			}

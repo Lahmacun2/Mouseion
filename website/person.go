@@ -89,7 +89,7 @@ func yearRange(values map[string][]string, subject string, f field, v string) (s
 	return "  " + subject + " " + prefixed(f.Name) + " " + v + " .\n  FILTER(" + strings.Join(conditions, " && ") + ")\n", known, nil
 }
 
-func buildSearchQuery(kind pageKind, values map[string][]string) (query, countQuery string, err error) {
+func buildSearchQuery(kind pageKind, values map[string][]string) (query string, err error) {
 	subject := kind.variable
 	var where strings.Builder
 	known := 0
@@ -97,11 +97,16 @@ func buildSearchQuery(kind pageKind, values map[string][]string) (query, countQu
 	placed := false
 	order := ""
 	page := 1
+	for name, inputs := range values {
+		if len(inputs) > 1 {
+			return "", errors.New(name + " can only be given once")
+		}
+	}
 	if inputs, ok := values["page"]; ok {
 		known++
 		n, err := strconv.Atoi(inputs[0])
 		if err != nil || n < 1 || n > maxPage {
-			return "", "", errors.New("page must be a number from 1 to " + strconv.Itoa(maxPage))
+			return "", errors.New("page must be a number from 1 to " + strconv.Itoa(maxPage))
 		}
 		page = n
 	}
@@ -109,14 +114,14 @@ func buildSearchQuery(kind pageKind, values map[string][]string) (query, countQu
 		known++
 		order = inputs[0]
 		if order != "" && order != "alphabetical" && order != "importance" {
-			return "", "", errors.New("sort must be alphabetical or importance")
+			return "", errors.New("sort must be alphabetical or importance")
 		}
 	}
 	for i, f := range kind.fields {
 		if f.Range {
 			clause, count, err := yearRange(values, subject, f, "?v"+strconv.Itoa(i))
 			if err != nil {
-				return "", "", err
+				return "", err
 			}
 			known += count
 			where.WriteString(clause)
@@ -127,35 +132,32 @@ func buildSearchQuery(kind pageKind, values map[string][]string) (query, countQu
 			continue
 		}
 		known++
-		for j, input := range inputs {
-			value := strings.TrimSpace(input)
-			if value == "" {
-				continue
-			}
-			if isTextField(f.Name) {
-				where.WriteString("  " + subject + " " + prefixed(f.Name) + " " + literal(value) + " .\n")
-				continue
-			}
-			v := "?v" + strconv.Itoa(i) + "_" + strconv.Itoa(j)
-			if f.Name == "type" {
-				t := "?t" + strconv.Itoa(j)
-				where.WriteString("  " + v + " rdfs:label " + literal(value) + "@en .\n  " + v + " rdfs:subClassOf* " + kind.root + " .\n  " + t + " rdfs:subClassOf* " + v + " .\n  " + subject + " rdf:type " + t + " .\n")
-				typed = true
-				continue
-			}
-			path := prefixed(f.Name)
-			if isPlaceField(f.Name) {
-				path += "/yago:is_inside"
-				placed = true
-			}
-			where.WriteString("  " + v + " rdfs:label " + literal(value) + "@en .\n  " + subject + " " + path + " " + v + " .\n")
+		value := strings.TrimSpace(inputs[0])
+		if value == "" {
+			continue
 		}
+		if isTextField(f.Name) {
+			where.WriteString("  " + subject + " " + prefixed(f.Name) + " " + literal(value) + " .\n")
+			continue
+		}
+		v := "?v" + strconv.Itoa(i)
+		if f.Name == "type" {
+			where.WriteString("  " + v + " rdfs:label " + literal(value) + "@en .\n  " + v + " rdfs:subClassOf* " + kind.root + " .\n  ?t rdfs:subClassOf* " + v + " .\n  " + subject + " rdf:type ?t .\n")
+			typed = true
+			continue
+		}
+		path := prefixed(f.Name)
+		if isPlaceField(f.Name) {
+			path += "/yago:is_inside"
+			placed = true
+		}
+		where.WriteString("  " + v + " rdfs:label " + literal(value) + "@en .\n  " + subject + " " + path + " " + v + " .\n")
 	}
 	if known != len(values) {
-		return "", "", errors.New("unknown parameter")
+		return "", errors.New("unknown parameter")
 	}
 	if where.Len() == 0 {
-		return "", "", errors.New("fill in at least one field")
+		return "", errors.New("fill in at least one field")
 	}
 	switch {
 	case typed:
@@ -164,16 +166,16 @@ func buildSearchQuery(kind pageKind, values map[string][]string) (query, countQu
 	default:
 		where.WriteString("  " + subject + " rdf:type ?t .\n  ?t rdfs:subClassOf* " + kind.root + " .\n")
 	}
-	selected, suffix := subject, ""
+	selected, sorting := subject, " ORDER BY "+subject
 	if order == "importance" {
 		where.WriteString("  " + subject + " yago:connectionCount ?connections .\n")
-		selected, suffix = subject+" ?connections", " ORDER BY DESC(?connections) "+subject
+		selected, sorting = subject+" ?connections", " ORDER BY DESC(?connections) "+subject
 	}
-	pattern := " WHERE {\n" + where.String() + "}"
-	query = prefixHeader() + "SELECT DISTINCT " + selected + pattern + suffix +
-		" LIMIT " + strconv.Itoa(searchLimit) + " OFFSET " + strconv.Itoa((page-1)*searchLimit)
-	countQuery = prefixHeader() + "SELECT (COUNT(DISTINCT " + subject + ") AS ?total)" + pattern
-	return query, countQuery, nil
+	inner := "SELECT DISTINCT " + selected + " WHERE {\n" + where.String() + "}" + sorting +
+		" LIMIT " + strconv.Itoa(searchLimit+1) + " OFFSET " + strconv.Itoa((page-1)*searchLimit)
+	query = prefixHeader() + "SELECT " + subject + " ?comment WHERE {\n  { " + inner + " }\n" +
+		"  OPTIONAL { " + subject + " rdfs:comment ?comment . FILTER(LANG(?comment) = \"en\") }\n}" + sorting
+	return query, nil
 }
 
 func (s *server) person(w http.ResponseWriter, r *http.Request) {
@@ -197,7 +199,7 @@ func (s *server) organizations(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) search(w http.ResponseWriter, r *http.Request, kind pageKind) {
-	query, countQuery, err := buildSearchQuery(kind, r.URL.Query())
+	query, err := buildSearchQuery(kind, r.URL.Query())
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
@@ -221,77 +223,24 @@ func (s *server) search(w http.ResponseWriter, r *http.Request, kind pageKind) {
 		return
 	}
 
-	iris := make([]string, 0, len(result.Results.Bindings))
+	iris := make([]string, 0, searchLimit+1)
+	comments := make(map[string]string, searchLimit+1)
+	seen := make(map[string]bool, searchLimit+1)
 	for _, b := range result.Results.Bindings {
-		iris = append(iris, b[kind.variable[1:]].Value)
+		iri := b[kind.variable[1:]].Value
+		if !seen[iri] {
+			seen[iri] = true
+			iris = append(iris, iri)
+		}
+		if comment, ok := b["comment"]; ok {
+			comments[iri] = comment.Value
+		}
 	}
-	comments, ok := s.englishComments(w, r, iris)
-	if !ok {
-		return
+	more := len(iris) > searchLimit
+	if more {
+		delete(comments, iris[searchLimit])
+		iris = iris[:searchLimit]
 	}
-	total, ok := s.countResults(w, r, countQuery)
-	if !ok {
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{kind.name: iris, "comments": comments, "total": total, "pageSize": searchLimit, "query": query})
-}
-
-func (s *server) countResults(w http.ResponseWriter, r *http.Request, query string) (int, bool) {
-	resp, ok := s.queryQLever(w, r, query)
-	if !ok {
-		return 0, false
-	}
-	defer resp.Body.Close()
-
-	var result struct {
-		Results struct {
-			Bindings []struct {
-				Total struct {
-					Value int `json:"value,string"`
-				}
-			} `json:"bindings"`
-		} `json:"results"`
-	}
-	err := json.NewDecoder(resp.Body).Decode(&result)
-	if err == nil && len(result.Results.Bindings) != 1 {
-		err = errors.New("no count returned")
-	}
-	if err != nil {
-		writeError(w, http.StatusBadGateway, "invalid qlever response", err)
-		return 0, false
-	}
-	return result.Results.Bindings[0].Total.Value, true
-}
-
-func (s *server) englishComments(w http.ResponseWriter, r *http.Request, iris []string) (map[string]string, bool) {
-	comments := make(map[string]string, len(iris))
-	if len(iris) == 0 {
-		return comments, true
-	}
-	query := prefixHeader() + "SELECT ?person ?comment WHERE { VALUES ?person { <" + strings.Join(iris, "> <") +
-		"> } ?person rdfs:comment ?comment . FILTER(LANG(?comment) = \"en\") }"
-
-	resp, ok := s.queryQLever(w, r, query)
-	if !ok {
-		return nil, false
-	}
-	defer resp.Body.Close()
-
-	var result struct {
-		Results struct {
-			Bindings []struct {
-				Person, Comment struct {
-					Value string `json:"value"`
-				}
-			} `json:"bindings"`
-		} `json:"results"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		writeError(w, http.StatusBadGateway, "invalid qlever response", err)
-		return nil, false
-	}
-	for _, b := range result.Results.Bindings {
-		comments[b.Person.Value] = b.Comment.Value
-	}
-	return comments, true
+	s.logs.search(kind, r.URL.Query())
+	writeJSON(w, http.StatusOK, map[string]any{kind.name: iris, "comments": comments, "more": more, "query": query})
 }

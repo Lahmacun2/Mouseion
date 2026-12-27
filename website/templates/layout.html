@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Title}}</title>
-  <link rel="stylesheet" href="/static/terminal.min.css">
-  <link rel="stylesheet" href="/static/theme-dark.css">
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="{{asset "terminal.min.css"}}">
+  <link rel="stylesheet" href="{{asset "theme-dark.css"}}">
+  <link rel="stylesheet" href="{{asset "app.css"}}">
 </head>
 <body class="terminal">
   <pre id="backdrop" aria-hidden="true"></pre>
-  <script src="/static/backdrop.js"></script>
+  <script src="{{asset "backdrop.js"}}"></script>
   <div class="container">
   <div class="terminal-nav">
     <nav class="terminal-menu">

@@ -260,7 +260,7 @@ func (s *server) buildHierarchy(ctx context.Context, page *hierarchyPage) error 
 		edges = contractHierarchy(classes, edges, page.minAmount, root)
 	}
 
-	tmpl, err := template.ParseFS(templateFS, "templates/layout.html", "templates/hierarchy.html")
+	tmpl, err := parsePage("hierarchy.html")
 	if err != nil {
 		return err
 	}

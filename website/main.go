@@ -23,10 +23,11 @@ type server struct {
 	db        *sql.DB
 	qleverURL string
 	client    *http.Client
+	logs      *logger
 }
 
 func page(title, file string, form any) http.HandlerFunc {
-	tmpl := template.Must(template.ParseFS(templateFS, "templates/layout.html", "templates/"+file))
+	tmpl := template.Must(parsePage(file))
 	return func(w http.ResponseWriter, r *http.Request) {
 		var buf bytes.Buffer
 		if err := tmpl.ExecuteTemplate(&buf, "layout", map[string]any{"Title": title, "Form": form}); err != nil {
@@ -43,6 +44,7 @@ func main() {
 	addr := flag.String("addr", "localhost:8080", "listen address")
 	dbPath := flag.String("db", "../assistant_db/assistant.db", "path to the SQLite database")
 	qleverURL := flag.String("qlever", "http://localhost:9004", "QLever endpoint")
+	logPath := flag.String("logdb", "../assistant_db/logging_db.db", "path to the logging database")
 	flag.Parse()
 
 	db, err := sql.Open("sqlite3", "file:"+*dbPath+"?mode=ro")
@@ -54,7 +56,13 @@ func main() {
 		log.Fatalf("open %s: %v", *dbPath, err)
 	}
 
+	logs, err := openLogger(*logPath, *dbPath)
+	if err != nil {
+		log.Fatalf("open %s: %v", *logPath, err)
+	}
+
 	s := &server{
+		logs:      logs,
 		db:        db,
 		qleverURL: *qleverURL,
 		client:    &http.Client{Timeout: 30 * time.Second},
@@ -78,7 +86,7 @@ func main() {
 	mux.HandleFunc("GET /organization-hierarchy", s.hierarchy(&hierarchyPage{title: "Organization Hierarchy", kind: organizationKind, categories: organizationCategories, minAmount: 100}))
 	mux.HandleFunc("GET /organization-hierarchy-full", s.hierarchy(&hierarchyPage{title: "Organization Hierarchy Full", kind: organizationKind, categories: organizationCategories}))
 	mux.HandleFunc("GET /entity", s.entity())
-	mux.Handle("GET /static/", http.FileServerFS(staticFS))
+	mux.Handle("GET /static/", staticFiles())
 	mux.HandleFunc("GET /api/person", s.person)
 	mux.HandleFunc("GET /api/events", s.events)
 	mux.HandleFunc("GET /api/works", s.works)
@@ -91,7 +99,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           mux,
+		Handler:           logs.requests(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      60 * time.Second,
 		IdleTimeout:       120 * time.Second,

@@ -1,3 +1,4 @@
+const backdropScript = document.currentScript.src;
 const backdropColumns = 600;
 const backdropRows = 200;
 
@@ -12,7 +13,7 @@ const backdropPages = {
 };
 const backdropName = backdropPages[location.pathname.slice(1).split("-")[0]] || "home";
 
-fetch(`/static/backdrop/${backdropName}.txt`)
+fetch(`/static/backdrop/${backdropName}.txt${new URL(backdropScript).search}`)
   .then(response => response.text())
   .then(text => {
     const lines = text.replace(/\n$/, "").split("\n");

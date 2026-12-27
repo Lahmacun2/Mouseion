@@ -75,7 +75,24 @@ cd ontology_db && qlever start
 cd ../website && go run .
 ```
 
-Open http://localhost:8080. Run from inside `website/`, or set the paths with `-db`, `-qlever` and `-addr`.
+Open http://localhost:8080. Run from inside `website/`, or set the paths with `-db`, `-logdb`, `-qlever` and `-addr`.
+
+### Logs
+
+The website writes to `assistant_db/logging_db.db`. It is created only if it does not exist, with `value` filled from the types and places in `assistant.db`. An existing file is kept; values not in `value` are logged as `other`. No IP addresses are stored; times are UTC.
+
+| Table or view | Content |
+|---|---|
+| `request` | Every request except static files: time, method, path, parameters, status, duration |
+| `person`, `event`, `creative_work`, `place`, `organization` | Searched types and places with time, from page 1 of successful searches |
+| `person_counts`, `event_counts`, ... | The same, counted per value, most queried first |
+| `path`, `field`, `value` | Names referenced by id from the tables above |
+
+`path` and `field` are filled at startup from `logPaths` and `logFields` in `logging.go`; any other path is logged as `other`. Add new routes and logged fields to those lists.
+
+```bash
+sqlite3 assistant_db/logging_db.db 'SELECT * FROM person_counts LIMIT 20'
+```
 
 Templates and static files are built into the program, so restart it after changing them.
 
@@ -91,11 +108,11 @@ Templates and static files are built into the program, so restart it after chang
 
 | API | Returns |
 |---|---|
-| `/api/person?birthPlace=Germany&sort=importance` | 20 people per page with their English comments, and the total |
-| `/api/events?location=Germany&startDate_from=1900` | 20 events per page with their English comments, and the total |
-| `/api/works?creator=Pablo+Picasso` | 20 creative works per page with their English comments, and the total |
-| `/api/places?location=Germany` | 20 places per page with their English comments, and the total |
-| `/api/organizations?location=Germany` | 20 organizations per page with their English comments, and the total |
+| `/api/person?birthPlace=Germany&sort=importance` | 20 people per page with their English comments, and whether there are more |
+| `/api/events?location=Germany&startDate_from=1900` | 20 events per page with their English comments, and whether there are more |
+| `/api/works?creator=Pablo+Picasso` | 20 creative works per page with their English comments, and whether there are more |
+| `/api/places?location=Germany` | 20 places per page with their English comments, and whether there are more |
+| `/api/organizations?location=Germany` | 20 organizations per page with their English comments, and whether there are more |
 | `/api/suggest?field=birthPlace&q=Ger` | Up to 10 suggestions, most frequent first |
 | `/api/random?field=birthPlace` | A random value |
 | `/api/related?field=type&value=Writer` | Up to 3 direct parents and 3 direct subclasses (or places), most used first; for `type` and the place fields |
@@ -108,6 +125,8 @@ The search endpoints take `page`, starting at 1.
 | File in `website/` | Content |
 |---|---|
 | `main.go` | Server and routes |
+| `logging.go` | Request and search logging |
+| `static.go` | Static files, their cache headers and page templates |
 | `kinds.go` | What differs between person and event pages |
 | `form.go` | Fields of the two search forms and their grouping |
 | `person.go` | Query builder for both searches |

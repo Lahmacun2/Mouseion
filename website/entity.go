@@ -199,7 +199,7 @@ func (s *server) triplesWhere(w http.ResponseWriter, r *http.Request, pattern st
 }
 
 func (s *server) entity() http.HandlerFunc {
-	tmpl := template.Must(template.ParseFS(templateFS, "templates/layout.html", "templates/entity.html"))
+	tmpl := template.Must(parsePage("entity.html"))
 	return func(w http.ResponseWriter, r *http.Request) {
 		iri := r.URL.Query().Get("iri")
 		if !validIRI(iri) {
