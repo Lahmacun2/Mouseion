@@ -42,6 +42,7 @@ func page(title, file string, form any) http.HandlerFunc {
 
 func (s *server) routes() *http.ServeMux {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /robots.txt", robots)
 	mux.HandleFunc("GET /{$}", page("Mouseion", "home.html", nil))
 	mux.HandleFunc("GET /legalnotice", page("Legal Notice", "legalnotice.html", nil))
 	mux.HandleFunc("GET /privacypolicy", page("Privacy Policy", "privacypolicy.html", nil))
@@ -104,7 +105,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           logs.requests(s.routes()),
+		Handler:           logs.requests(newLimiter().limit(s.routes())),
 		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      60 * time.Second,
 		IdleTimeout:       120 * time.Second,

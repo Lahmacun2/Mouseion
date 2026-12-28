@@ -32,7 +32,7 @@ var logTables = map[string]string{
 const otherName = "other"
 
 var logPaths = []string{
-	otherName, "/", "/person", "/events", "/works", "/places", "/organizations", "/entity", "/legalnotice", "/privacypolicy",
+	otherName, "/", "/person", "/events", "/works", "/places", "/organizations", "/entity", "/robots.txt", "/legalnotice", "/privacypolicy",
 	"/person-hierarchy", "/person-hierarchy-full", "/event-hierarchy", "/event-hierarchy-full",
 	"/creative-work-hierarchy", "/creative-work-hierarchy-full", "/place-hierarchy", "/place-hierarchy-full",
 	"/organization-hierarchy", "/organization-hierarchy-full",

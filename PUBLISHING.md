@@ -15,7 +15,7 @@ Logs are written to `dbs/logging_db.db` (see the README).
 
 One search runs one QLever query, and nothing limits how often it is called.
 
-- [ ] Add rate limiting.
+- [x] Add rate limiting and temporary IP bans.
 - [ ] Set a timeout on QLever queries.
 - [ ] Cap the number of concurrent searches.
 

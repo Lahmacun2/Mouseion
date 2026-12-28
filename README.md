@@ -128,6 +128,7 @@ Each search is one QLever query. The search endpoints take `page`, starting at 1
 |---|---|
 | `main.go` | Server and routes |
 | `related.go` | Broader and narrower suggestions |
+| `ratelimit.go` | Rate limit and temporary IP bans per client, and `robots.txt`; limits are the constants at the top |
 | `templates/legalnotice.html`, `templates/privacypolicy.html` | Legal pages; fill in the `[...]` placeholders before publishing |
 | `logging.go` | Request and search logging |
 | `static.go` | Static files, their cache headers and page templates |
