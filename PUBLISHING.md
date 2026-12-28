@@ -2,18 +2,18 @@
 
 ## Logging
 
-Logs are written to `assistant_db/logging_db.db` (see the README).
+Logs are written to `dbs/logging_db.db` (see the README).
 
 - [x] Log each request: time, path, parameters, status and duration. Slow and failed queries are the most useful to see.
 - [x] Count the most queried `type` and place values in a separate small SQLite file. `assistant.db` stays read-only.
   - Count only page 1 of successful searches, so paging does not inflate the numbers.
   - The default `type` (such as `Person`) is included.
 - [x] IP addresses are not stored.
-- [x] Delete old logs (after 2 months, checked weekly).
+- [x] Reduce old logs to counts (daily request totals, weekly search totals).
 
 ## Load
 
-One search runs up to three QLever queries, and nothing limits how often it is called.
+One search runs one QLever query, and nothing limits how often it is called.
 
 - [ ] Add rate limiting.
 - [ ] Set a timeout on QLever queries.
@@ -27,15 +27,17 @@ Done: each search parameter can only be given once.
 
 ## Legal and content
 
-- [ ] Privacy notice.
-- [ ] Legal notice (*legalnotice*), if required in your country, as in Germany. The planned About page could hold both.
-- [ ] Credit YAGO and link its licence (a Creative Commons one; check the terms for 4.6).
-- [ ] The data includes living people and may be wrong. Say where it comes from and give a contact for corrections.
+- [ ] Privacy policy: drafted, fill in the `[...]` placeholders.
+- [ ] Legal notice: page exists, fill in the `[...]` placeholders.
+- [x] Credit YAGO 4.6 and link its licence (CC BY 4.0).
+- [x] Privacy policy section about people in the data.
+- [ ] Offer a working way to remove a person that survives a rebuild of the data.
+- [ ] Have a lawyer check the handling of sensitive data (Art. 9 GDPR).
 
 ## SEO
 
-- [ ] Replace "hello world" on the home page with an explanation of what the site does.
-- [ ] Use specific titles, such as "Search people – WikiFacts".
+- [x] Explain on the home page what the site does.
+- [ ] Use specific titles, such as "Search people – Mouseion".
 - [ ] Add a meta description to each page. For entity pages, use the entity's comment.
 - [ ] Link search results to entity pages with real links. Crawlers generally cannot follow the current JavaScript buttons.
 - [ ] Add `robots.txt`, a sitemap, canonical links and a favicon.

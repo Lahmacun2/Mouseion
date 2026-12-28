@@ -119,7 +119,7 @@ def places(db, endpoint, token):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--db", default=ROOT / "assistant_db" / "assistant.db", type=Path)
+    parser.add_argument("--db", default=ROOT / "dbs" / "assistant.db", type=Path)
     parser.add_argument("--endpoint", default="http://localhost:9004")
     parser.add_argument("--access-token", default="yago-4.6")
     args = parser.parse_args()

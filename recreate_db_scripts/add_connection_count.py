@@ -149,7 +149,7 @@ def write_zip(work, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--endpoint", default="http://localhost:9004")
-    parser.add_argument("--db", default=ROOT / "assistant_db" / "assistant.db", type=Path)
+    parser.add_argument("--db", default=ROOT / "dbs" / "assistant.db", type=Path)
     parser.add_argument("--out", default=ROOT / "ontology_db" / "yago-4.6-connection-count.zip", type=Path)
     parser.add_argument("--predicates", default=ROOT / "recreate_db_scripts" / "connection_count_predicates.txt", type=Path)
     parser.add_argument("--suppressed", default=ROOT / "recreate_db_scripts" / "suppressed_event_type_iris.txt", type=Path)

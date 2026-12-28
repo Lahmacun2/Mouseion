@@ -31,14 +31,14 @@
     <li>You can also randomly fill the input field with the colorful "randomize" button. </li>
     <li>You can use the orange "get options" button to get 20 value suggestions. The slider is used to determine how rare these suggestions should be. As standard, the most common values are used (100% slider).</li>
     <li>As soon as an input field is filled, blue suggestions appear. These suggestions are semantic parents and children (f.e. Scholar -> Scientist -> Mathematician). These suggestions only work for "type" and places.</li>
-    <li>To see possible "type" values, see the "[Page Name] Hierarchy". "[Page Name] Hierarchy Full" contains all possible ones, but probably slow down your browser.</li>
+    <li>To see possible "type" values, see the "[Page Name] Hierarchy". "[Page Name] Hierarchy Full" contains all possible ones, but will probably slow down your browser.</li>
     <li>More filters are available on top of the search button.</li>
   </ol>
   <h3>Some considerations</h3>
   <ul>
     <li>If you look for Scientists, entities that are marked as "only" Mathematician ARE targeted by your query.</li>
     <li>If you look for entities in Europe, entities that are marked as "only" in Germany ARE targeted by your query.</li> 
-    <li>If you look for an entity between the years 1000-1200, entities with NO time-information ARE NOT targeted by your query. This is the case for all attributes.</li>
+    <li>If you look for an entity between the years 1000-1200, entities with NO time information ARE NOT targeted by your query. This is the case for all attributes.</li>
   </ul>
 </section>
 
@@ -47,12 +47,13 @@
   <p>Almost all data comes from <a href="https://yago-knowledge.org" target="_blank" rel="noopener noreferrer">YAGO 4.6</a>. 
     Credit goes to <a href="https://suchanek.name/work/publications/iswc-2026-demo-yago.pdf">YAGO 4.6: A Logically Consistent Subset of Wikidata</a>
     by Fabian M. Suchanek, Thomas Bonald, Nikola Dobričić, Marc Jeanmougin and Margherita Necchi (ISWC, 2026). 
-    Changes were made to the database though. Some Entities received a more specialized "type" description and data was generated to increase querying speeds and ui experience.</p>
+    YAGO 4.6 is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+    Changes were made to the database, though. Some Entities received a more specialized "type" description and data was generated to increase querying speeds and ui experience.</p>
   <p>Some limitations:</p>
   <ul>
-    <li>Some types are missing f.e. "Runner" as "Sportsperson". That is why Usain Bolt is only marked as an "Association football player" (he did play some friendly games for professional clubs)</li>
-    <li>The hierarchy of types results in some weird result. For example: Joseph Stalin is the third highest ranked journalist, because he was an Opinion write, which falls under "Journalist". There are way funnier connections out there.</li>
-    <li>Some entities have lacking coverage. Especially creative works.</li>
+    <li>Some types are missing f.e. "Runner" or . That is why Usain Bolt is only marked as an "Association football player" (he did play some friendly games for professional clubs).</li>
+    <li>The hierarchy of types leads to some weird result. For example: Joseph Stalin is the third highest ranked journalist, because he was once an opinion writer, which falls under "Journalist". There are way funnier connections out there.</li>
+    <li>Some entities have lacking coverage.</li>
   </ul>
 </section>
 </div>

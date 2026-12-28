@@ -1,9 +1,9 @@
 # wikifacts
 
-Explores YAGO 4.6 data and provides a website to search people and events without writing SPARQL.
+Explores YAGO 4.6 data and provides a website, "Mouseion", to search people, events, creative works, places and organizations without writing SPARQL.
 
 - **QLever** (`localhost:9004`) holds the graph and answers all searches.
-- **SQLite** (`assistant_db/assistant.db`) supports the web forms with suggestions and type lists.
+- **SQLite** (`dbs/assistant.db`) supports the web forms with suggestions and type lists.
 
 ## Folders
 
@@ -15,7 +15,7 @@ Explores YAGO 4.6 data and provides a website to search people and events withou
 | [`context_markdowns/`](context_markdowns/) | Notes, predicate list, class hierarchies | no |
 | [`samples/`](samples/) | Small excerpts of the YAGO files and schema | yes |
 | `ontology_db/` | QLever data and index | `Qleverfile` only |
-| `assistant_db/` | SQLite database | no |
+| `dbs/` | SQLite databases: `assistant.db` and the log `logging_db.db` | no |
 | `tmp/` | Temporary files | no |
 
 ## Recreate the data
@@ -79,19 +79,20 @@ Open http://localhost:8080. Run from inside `website/`, or set the paths with `-
 
 ### Logs
 
-The website writes to `assistant_db/logging_db.db`. It is created only if it does not exist, with `value` filled from the types and places in `assistant.db`. An existing file is kept; values not in `value` are logged as `other`. No IP addresses are stored; times are UTC. Entries older than 2 months are deleted when the website starts and then once a week.
+The website writes to `dbs/logging_db.db`. It is created only if it does not exist, with `value` filled from the types and places in `assistant.db`. An existing file is kept; values not in `value` are logged as `other`. No IP addresses are stored; times are UTC. When the website starts and then once a week, past days of `request` are summarised.
 
 | Table or view | Content |
 |---|---|
-| `request` | Every request except static files: time, method, path, parameters, status, duration |
-| `person`, `event`, `creative_work`, `place`, `organization` | Searched types and places with time, from page 1 of successful searches |
-| `person_counts`, `event_counts`, ... | The same, counted per value, most queried first |
+| `request` | Every request except static files: time, method, path, parameters, status, duration. Raw rows of past days are summarised into `daily` and deleted |
+| `daily`, `daily_counts` | Requests and failed requests (status 400 or higher) per day and path, kept permanently |
+| `person`, `event`, `creative_work`, `place`, `organization` | Searched types and places of the current week, one row each (`field_id`, `value_id`), from page 1 of successful searches. Summarised into `value_popularity` and emptied when a new week starts (Monday, UTC) |
+| `value_popularity`, `popular_values` | Count per week, field and value across all pages, kept permanently |
 | `path`, `field`, `value` | Names referenced by id from the tables above |
 
 `path` and `field` are filled at startup from `logPaths` and `logFields` in `logging.go`; any other path is logged as `other`. Add new routes and logged fields to those lists.
 
 ```bash
-sqlite3 assistant_db/logging_db.db 'SELECT * FROM person_counts LIMIT 20'
+sqlite3 dbs/logging_db.db 'SELECT * FROM popular_values LIMIT 20'
 ```
 
 Templates and static files are built into the program, so restart it after changing them.
@@ -100,7 +101,8 @@ Templates and static files are built into the program, so restart it after chang
 
 | URL | Purpose |
 |---|---|
-| `/` | Home page with two API test buttons |
+| `/` | Home page: introduction, how to search, about the data |
+| `/legalnotice`, `/privacypolicy` | Legal pages |
 | `/person`, `/events`, `/works`, `/places`, `/organizations` | Person, event, creative work, place and organization search |
 | `/entity?iri=…` | All triples of one entity, as subject and as object |
 | `/person-hierarchy`, `/event-hierarchy`, `/creative-work-hierarchy`, `/place-hierarchy`, `/organization-hierarchy` | Types used more than 100 times, grouped into categories |
@@ -115,53 +117,58 @@ Templates and static files are built into the program, so restart it after chang
 | `/api/organizations?location=Germany` | 20 organizations per page with their English comments, and whether there are more |
 | `/api/suggest?field=birthPlace&q=Ger` | Up to 10 suggestions, most frequent first |
 | `/api/random?field=birthPlace` | A random value |
-| `/api/related?field=type&value=Writer` | Up to 3 direct parents and 3 direct subclasses (or places), most used first; for `type` and the place fields |
+| `/api/related?field=type&value=Writer` | Up to 3 direct parents and 10 direct subclasses (or places), most used first; for `type` and the place fields |
 | `/api/range?field=type&from=90` | 20 values from a point between rarest (0) and most common (100) |
 
-The search endpoints take `page`, starting at 1.
+Each search is one QLever query. The search endpoints take `page`, starting at 1, and accept each parameter only once. The pages have "previous" and "next" buttons; no total is counted.
 
 `suggest`, `random` and `range` use the Person fields; add `kind=events` for the Event fields and `kind=works`, `kind=places` or `kind=organizations` for those pages.
 
 | File in `website/` | Content |
 |---|---|
 | `main.go` | Server and routes |
+| `related.go` | Broader and narrower suggestions |
 | `templates/legalnotice.html`, `templates/privacypolicy.html` | Legal pages; fill in the `[...]` placeholders before publishing |
 | `logging.go` | Request and search logging |
 | `static.go` | Static files, their cache headers and page templates |
-| `kinds.go` | What differs between person and event pages |
-| `form.go` | Fields of the two search forms and their grouping |
-| `person.go` | Query builder for both searches |
+| `*_test.go`, `testdata/` | Tests, see below |
+| `kinds.go` | What differs between the five search pages |
+| `form.go` | Fields of the five search forms and their grouping |
+| `person.go` | Query builder and search handler for all topics |
 | `suggest.go`, `random.go`, `range.go` | Autocomplete, randomize and slider options, including their limits |
 | `entity.go` | Single entity page |
 | `hierarchy.go`, `categories.go` | Hierarchy pages and their categories |
 | `prefixes.go` | Prefixes and the prefix of each predicate |
-| `api.go` | QLever request helper and sample endpoints |
+| `api.go` | QLever request and JSON response helpers |
 | `templates/`, `static/` | HTML, jQuery 3.7.1 and Terminal CSS 0.7.4 (dark, phosphor green on black); the search pages share `search.html` |
+| `static/backdrop/*.txt` | ASCII art shown once behind each page, from the top left; `backdrop.js` picks the file by address |
 
 ### How a search works
 
 - All filled fields must match. Values are English labels and capitals matter, e.g. `Male (gender)`.
 - `familyName`, `givenName` and `sportNumber` are matched as plain text.
 - `birthDate`, `deathDate`, `floruit`, `startDate` and `endDate` take a year range. BC years are negative.
-- Person searches are limited to `schema:Person`, event searches to `schema:Event`, each with subclasses. A chosen `type` includes its subclasses.
-- `birthPlace`, `deathPlace`, `burialPlace` and `location` also match places inside the given one.
-- Sorting by importance uses `connectionCount`. The other option keeps QLever's order.
+- Each search is limited to its class (`schema:Person`, `schema:Event`, `schema:CreativeWork`, `schema:Place`, `schema:Organization`) and its subclasses. A chosen `type` includes its subclasses.
+- `birthPlace`, `deathPlace`, `burialPlace`, `location` and `locationCreated` also match places inside the given one.
+- Sorting by importance uses `connectionCount`. The other option, "Alphabetical", orders by IRI.
 - Autocomplete needs two characters and matches the start of a value.
-- Suggestions for event fields are not limited to values used by events.
+- Except for `type`, suggestions are not limited to values used by that topic.
 
 The hierarchy pages are built once when the website starts. Restart it after changing the data. Their sections are collapsed, and not every browser opens them when searching with Ctrl+F.
 
-The slider row counts in `range.go` are fixed. Update them when the database or a limit changes.
+The "get options" thresholds and row counts in `range.go` are fixed, chosen to give about 1,000 values per field. Update them when the database changes.
 
 ### Tests
 
-With QLever running:
+With QLever running and `dbs/assistant.db` present:
 
 ```bash
 cd website && go test -v
 ```
 
-The 50 cases in `testdata/person_cases.json` compare the person search with hand-written SPARQL. `tmp/update_people_cases.py` recalculates the expected results for the same inputs, and `tmp/gen_people_cases.py` creates new cases. Run both from the project root. Where more than 20 people match, the test only checks that the first page has 20 and that all of them match. Sorting by importance and the event search have no tests.
+The 50 cases in `testdata/person_cases.json` compare the person search with hand-written SPARQL. `tmp/update_people_cases.py` recalculates the expected results for the same inputs, and `tmp/gen_people_cases.py` creates new cases. Run both from the project root. Where more than 20 people match, the test only checks that the first page has 20 and that all of them match.
+
+`pages_test.go` covers every page, the search and helper APIs of all five topics, the entity page and static files. `logging_test.go` covers search counting, the weekly rollover and the daily summary on temporary databases.
 
 ## Data
 

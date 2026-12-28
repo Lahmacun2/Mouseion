@@ -1,4 +1,4 @@
-/assistant_db/
+/dbs/
 /ontology_db/*
 !/ontology_db/Qleverfile
 /tmp/

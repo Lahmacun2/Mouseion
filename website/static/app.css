@@ -286,3 +286,20 @@ footer {
   background-color: var(--primary-color);
   color: var(--invert-font-color);
 }
+
+.home section:nth-of-type(1) h2 {
+  color: color-mix(in srgb, var(--search-color) 80%, var(--background-color));
+}
+
+.home section:nth-of-type(2) h2 {
+  color: color-mix(in srgb, var(--options-color) 88%, var(--background-color));
+}
+
+.home section:nth-of-type(3) h2 {
+  color: #e58fb5;
+}
+
+.terminal-menu li a:not(.btn) {
+  padding: 8px 32px;
+  border: 1px solid var(--primary-color);
+}

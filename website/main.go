@@ -40,34 +40,7 @@ func page(title, file string, form any) http.HandlerFunc {
 	}
 }
 
-func main() {
-	addr := flag.String("addr", "localhost:8080", "listen address")
-	dbPath := flag.String("db", "../assistant_db/assistant.db", "path to the SQLite database")
-	qleverURL := flag.String("qlever", "http://localhost:9004", "QLever endpoint")
-	logPath := flag.String("logdb", "../assistant_db/logging_db.db", "path to the logging database")
-	flag.Parse()
-
-	db, err := sql.Open("sqlite3", "file:"+*dbPath+"?mode=ro")
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer db.Close()
-	if err := db.Ping(); err != nil {
-		log.Fatalf("open %s: %v", *dbPath, err)
-	}
-
-	logs, err := openLogger(*logPath, *dbPath)
-	if err != nil {
-		log.Fatalf("open %s: %v", *logPath, err)
-	}
-
-	s := &server{
-		logs:      logs,
-		db:        db,
-		qleverURL: *qleverURL,
-		client:    &http.Client{Timeout: 30 * time.Second},
-	}
-
+func (s *server) routes() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", page("Mouseion", "home.html", nil))
 	mux.HandleFunc("GET /legalnotice", page("Legal Notice", "legalnotice.html", nil))
@@ -98,10 +71,40 @@ func main() {
 	mux.HandleFunc("GET /api/suggest", s.suggest)
 	mux.HandleFunc("GET /api/range", s.labelRange)
 	mux.HandleFunc("GET /api/related", s.related)
+	return mux
+}
+
+func main() {
+	addr := flag.String("addr", "localhost:8080", "listen address")
+	dbPath := flag.String("db", "../dbs/assistant.db", "path to the SQLite database")
+	qleverURL := flag.String("qlever", "http://localhost:9004", "QLever endpoint")
+	logPath := flag.String("logdb", "../dbs/logging_db.db", "path to the logging database")
+	flag.Parse()
+
+	db, err := sql.Open("sqlite3", "file:"+*dbPath+"?mode=ro")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.Ping(); err != nil {
+		log.Fatalf("open %s: %v", *dbPath, err)
+	}
+
+	logs, err := openLogger(*logPath, *dbPath)
+	if err != nil {
+		log.Fatalf("open %s: %v", *logPath, err)
+	}
+
+	s := &server{
+		logs:      logs,
+		db:        db,
+		qleverURL: *qleverURL,
+		client:    &http.Client{Timeout: 30 * time.Second},
+	}
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           logs.requests(mux),
+		Handler:           logs.requests(s.routes()),
 		ReadHeaderTimeout: 5 * time.Second,
 		WriteTimeout:      60 * time.Second,
 		IdleTimeout:       120 * time.Second,

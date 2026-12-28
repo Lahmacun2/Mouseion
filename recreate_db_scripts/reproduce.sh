@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 QLEVER_DIR="$ROOT/ontology_db"
 VENV="$ROOT/recreate_db_scripts/wikienv"
-DB="$ROOT/assistant_db/assistant.db"
+DB="$ROOT/dbs/assistant.db"
 ENDPOINT="http://localhost:9004"
 
 REINDEX=0
@@ -106,7 +106,7 @@ fi
 cd "$ROOT"
 
 step "creating the SQLite database"
-mkdir -p assistant_db
+mkdir -p dbs
 "$VENV/bin/python" recreate_db_scripts/create_value_db.py --db "$DB" --endpoint "$ENDPOINT"
 
 step "creating the SQLite indexes"

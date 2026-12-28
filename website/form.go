@@ -64,15 +64,15 @@ var personForm = withSliders(rankedFields, searchForm{
 		group("Interests and beliefs", "fieldOfWork", "interestedIn", "influencedBy", "beliefSystem"),
 	},
 	Collapsed: []fieldGroup{
-		group("More about life", "burialPlace", "floruit"),
-		group("Nationality and language", "nationality", "nativeLanguage", "knowsLanguage"),
+		group("More about life", "burialPlace", "floruit", "deathCause", "nationality"),
+		group("Languages", "nativeLanguage", "knowsLanguage"),
 		group("Name", "givenName", "familyName"),
 		group("Family and relationships", "hasFather", "hasMother", "spouse", "partner"),
 		group("Education", "alumniOf", "academicDegree", "studentOf", "doctoralAdvisor"),
 		group("Career and memberships", "worksFor", "memberOf", "representedBy", "candidateIn"),
 		group("Works and performance", "notableWork", "appearsIn", "instrument"),
 		group("Sports", "playsIn", "sportNumber"),
-		group("Appearance and cause of death", "eyeColor", "hairColor", "deathCause"),
+		group("Appearance", "eyeColor", "hairColor"),
 	},
 })
 
