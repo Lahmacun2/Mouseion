@@ -69,7 +69,9 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", page("Home", "home.html", nil))
+	mux.HandleFunc("GET /{$}", page("Mouseion", "home.html", nil))
+	mux.HandleFunc("GET /legalnotice", page("Legal Notice", "legalnotice.html", nil))
+	mux.HandleFunc("GET /privacypolicy", page("Privacy Policy", "privacypolicy.html", nil))
 	mux.HandleFunc("GET /person", page("Person", "search.html", personForm))
 	mux.HandleFunc("GET /events", page("Event", "search.html", eventForm))
 	mux.HandleFunc("GET /works", page("Creative Work", "search.html", workForm))

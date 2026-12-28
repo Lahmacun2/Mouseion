@@ -1,1 +1,59 @@
-{{define "content"}}<p>hello world</p>{{end}}
+{{define "content"}}
+<div class="home">
+<section>
+  <h2>What is this?</h2>
+  <p>Mouseion is a web application that allows you easily query a large ontology of all kinds of knowledge. 
+    Imagine a structured Wikipedia. 
+    The main goal is to enable curious people (like you)!</p>
+</section>
+
+<section>
+  <h2>How to search</h2>
+  <p>Decide what kind of entity you want to look for and search! I hope the ui explains itself. If not, see below.</p>
+  <ul>
+    <li><a href="/person">Person</a></li>
+    <li><a href="/events">Event</a></li>
+    <li><a href="/works">Creative Work</a></li>
+    <li><a href="/places">Place</a></li>
+    <li><a href="/organizations">Organization</a></li>
+  </ul>
+  <ol>
+    <li>Each page includes input fields for an entities attributes.</li>
+    <li>The search button at the bottom does the actual search.</li>
+    <li>Sorting can be done alphabetically or by importance.</li>
+    <li>Importance counts the amount of unique types of references to other entities. It does not mean that one entity is actually more important than others.</li>
+    <li>Each result links to a page. There is a list of each reference to and from that entity. Often a Wikipedia url is included. You can read more there.</li>
+  </ol>
+  <h3>How to fill input fields</h3>
+  <ol>
+    <li>Input fields always have to exactly match a possible attribute value.</li>
+    <li>To make sure this is the case, each input field suggests valid values based on your input.</li>
+    <li>You can also randomly fill the input field with the colorful "randomize" button. </li>
+    <li>You can use the orange "get options" button to get 20 value suggestions. The slider is used to determine how rare these suggestions should be. As standard, the most common values are used (100% slider).</li>
+    <li>As soon as an input field is filled, blue suggestions appear. These suggestions are semantic parents and children (f.e. Scholar -> Scientist -> Mathematician). These suggestions only work for "type" and places.</li>
+    <li>To see possible "type" values, see the "[Page Name] Hierarchy". "[Page Name] Hierarchy Full" contains all possible ones, but probably slow down your browser.</li>
+    <li>More filters are available on top of the search button.</li>
+  </ol>
+  <h3>Some considerations</h3>
+  <ul>
+    <li>If you look for Scientists, entities that are marked as "only" Mathematician ARE targeted by your query.</li>
+    <li>If you look for entities in Europe, entities that are marked as "only" in Germany ARE targeted by your query.</li> 
+    <li>If you look for an entity between the years 1000-1200, entities with NO time-information ARE NOT targeted by your query. This is the case for all attributes.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>About the data</h2>
+  <p>Almost all data comes from <a href="https://yago-knowledge.org" target="_blank" rel="noopener noreferrer">YAGO 4.6</a>. 
+    Credit goes to <a href="https://suchanek.name/work/publications/iswc-2026-demo-yago.pdf">YAGO 4.6: A Logically Consistent Subset of Wikidata</a>
+    by Fabian M. Suchanek, Thomas Bonald, Nikola Dobričić, Marc Jeanmougin and Margherita Necchi (ISWC, 2026). 
+    Changes were made to the database though. Some Entities received a more specialized "type" description and data was generated to increase querying speeds and ui experience.</p>
+  <p>Some limitations:</p>
+  <ul>
+    <li>Some types are missing f.e. "Runner" as "Sportsperson". That is why Usain Bolt is only marked as an "Association football player" (he did play some friendly games for professional clubs)</li>
+    <li>The hierarchy of types results in some weird result. For example: Joseph Stalin is the third highest ranked journalist, because he was an Opinion write, which falls under "Journalist". There are way funnier connections out there.</li>
+    <li>Some entities have lacking coverage. Especially creative works.</li>
+  </ul>
+</section>
+</div>
+{{end}}

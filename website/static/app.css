@@ -242,3 +242,47 @@ label {
   user-select: none;
   pointer-events: none;
 }
+
+h1:has(+ .home),
+.home {
+  margin-left: 20px;
+}
+
+.container {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+footer {
+  margin-top: auto;
+  padding: 40px 0 10px;
+  font-size: 0.75em;
+  text-align: center;
+}
+
+.terminal-menu ul {
+  justify-content: center;
+}
+
+.terminal-menu li {
+  justify-content: center;
+}
+
+.terminal-menu li a:not(.btn) {
+  width: auto;
+}
+
+.home {
+  padding-bottom: 100vh;
+}
+
+.terminal-menu li a:not(.btn) {
+  color: var(--primary-color);
+}
+
+.terminal-menu li a:not(.btn):hover {
+  background-color: var(--primary-color);
+  color: var(--invert-font-color);
+}

@@ -9,7 +9,7 @@ Logs are written to `assistant_db/logging_db.db` (see the README).
   - Count only page 1 of successful searches, so paging does not inflate the numbers.
   - The default `type` (such as `Person`) is included.
 - [x] IP addresses are not stored.
-- [ ] Delete old logs.
+- [x] Delete old logs (after 2 months, checked weekly).
 
 ## Load
 
@@ -28,7 +28,7 @@ Done: each search parameter can only be given once.
 ## Legal and content
 
 - [ ] Privacy notice.
-- [ ] Legal notice (*Impressum*), if required in your country, as in Germany. The planned About page could hold both.
+- [ ] Legal notice (*legalnotice*), if required in your country, as in Germany. The planned About page could hold both.
 - [ ] Credit YAGO and link its licence (a Creative Commons one; check the terms for 4.6).
 - [ ] The data includes living people and may be wrong. Say where it comes from and give a contact for corrections.
 

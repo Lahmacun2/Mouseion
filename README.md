@@ -79,7 +79,7 @@ Open http://localhost:8080. Run from inside `website/`, or set the paths with `-
 
 ### Logs
 
-The website writes to `assistant_db/logging_db.db`. It is created only if it does not exist, with `value` filled from the types and places in `assistant.db`. An existing file is kept; values not in `value` are logged as `other`. No IP addresses are stored; times are UTC.
+The website writes to `assistant_db/logging_db.db`. It is created only if it does not exist, with `value` filled from the types and places in `assistant.db`. An existing file is kept; values not in `value` are logged as `other`. No IP addresses are stored; times are UTC. Entries older than 2 months are deleted when the website starts and then once a week.
 
 | Table or view | Content |
 |---|---|
@@ -125,6 +125,7 @@ The search endpoints take `page`, starting at 1.
 | File in `website/` | Content |
 |---|---|
 | `main.go` | Server and routes |
+| `templates/legalnotice.html`, `templates/privacypolicy.html` | Legal pages; fill in the `[...]` placeholders before publishing |
 | `logging.go` | Request and search logging |
 | `static.go` | Static files, their cache headers and page templates |
 | `kinds.go` | What differs between person and event pages |

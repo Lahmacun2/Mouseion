@@ -13,9 +13,11 @@ import (
 )
 
 const (
-	logQueueSize = 4096
-	logBatchSize = 500
-	logMaxParams = 2000
+	logQueueSize  = 4096
+	logBatchSize  = 500
+	logMaxParams  = 2000
+	logKeepMonths = 2
+	logCleanEvery = 7 * 24 * time.Hour
 )
 
 var logTables = map[string]string{
@@ -29,7 +31,7 @@ var logTables = map[string]string{
 const otherName = "other"
 
 var logPaths = []string{
-	otherName, "/", "/person", "/events", "/works", "/places", "/organizations", "/entity",
+	otherName, "/", "/person", "/events", "/works", "/places", "/organizations", "/entity", "/legalnotice", "/privacypolicy",
 	"/person-hierarchy", "/person-hierarchy-full", "/event-hierarchy", "/event-hierarchy-full",
 	"/creative-work-hierarchy", "/creative-work-hierarchy-full", "/place-hierarchy", "/place-hierarchy-full",
 	"/organization-hierarchy", "/organization-hierarchy-full",
@@ -152,6 +154,7 @@ func openLogger(path, sourcePath string) (*logger, error) {
 		return nil, err
 	}
 	go l.run()
+	go l.clean()
 	return l, nil
 }
 
@@ -169,6 +172,30 @@ func loadIDs(db *sql.DB, table string, names []string) (map[string]int64, error)
 		ids[name] = id
 	}
 	return ids, nil
+}
+
+func (l *logger) clean() {
+	ticker := time.NewTicker(logCleanEvery)
+	defer ticker.Stop()
+	for {
+		if err := l.deleteBefore(time.Now().AddDate(0, -logKeepMonths, 0)); err != nil {
+			log.Printf("delete old logs: %v", err)
+		}
+		<-ticker.C
+	}
+}
+
+func (l *logger) deleteBefore(t time.Time) error {
+	tables := []string{"request"}
+	for _, table := range logTables {
+		tables = append(tables, table)
+	}
+	for _, table := range tables {
+		if _, err := l.db.Exec("DELETE FROM "+table+" WHERE time < ?", timestamp(t)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (l *logger) run() {

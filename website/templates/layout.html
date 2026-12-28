@@ -15,12 +15,7 @@
   <div class="terminal-nav">
     <nav class="terminal-menu">
       <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/person">Person</a></li>
-        <li><a href="/events">Event</a></li>
-        <li><a href="/works">Creative Work</a></li>
-        <li><a href="/places">Place</a></li>
-        <li><a href="/organizations">Organization</a></li>
+        <li><a href="/">Root</a></li>
       </ul>
     </nav>
   </div>
@@ -28,6 +23,9 @@
     <h1>{{.Title}}</h1>
     {{template "content" .}}
   </main>
+  <footer>
+    <a href="/legalnotice">Legal Notice</a> | <a href="/privacypolicy">Privacy Policy</a>
+  </footer>
   </div>
 </body>
 </html>
