@@ -274,10 +274,6 @@ footer {
   width: auto;
 }
 
-.home {
-  padding-bottom: 100vh;
-}
-
 .terminal-menu li a:not(.btn) {
   color: var(--primary-color);
 }
