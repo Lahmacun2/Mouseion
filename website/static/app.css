@@ -299,3 +299,78 @@ footer {
   padding: 8px 32px;
   border: 1px solid var(--primary-color);
 }
+
+.terminal-nav {
+  margin-top: 20px;
+}
+
+.home summary h2 {
+  display: inline;
+}
+
+.home section:nth-of-type(2) summary {
+  color: color-mix(in srgb, var(--options-color) 88%, var(--background-color));
+}
+
+.home section:nth-of-type(3) summary {
+  color: #e58fb5;
+}
+
+.home details {
+  margin-bottom: var(--global-line-height);
+}
+
+.home summary {
+  margin-bottom: 10px;
+}
+
+.home ul.pages {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.home ul.pages li::before,
+.home ul.pages li::after {
+  display: none;
+}
+
+.home ul.pages li {
+  padding: 0;
+  margin: 0;
+}
+
+.home ul.pages a {
+  display: inline-block;
+  padding: 8px 32px;
+  color: var(--primary-color);
+  border: 1px solid var(--primary-color);
+}
+
+.home ul.pages a:hover {
+  background-color: var(--primary-color);
+  color: var(--invert-font-color);
+}
+
+@media screen and (width <= 480px) {
+  .terminal-menu li a:not(.btn) {
+    padding-inline: calc(48px + 1ch);
+  }
+}
+
+#search button,
+#search input,
+#search select,
+#pages button,
+#results button {
+  margin: 2px;
+}
+
+#reset {
+  margin: 2px 2px 2px 1em;
+}

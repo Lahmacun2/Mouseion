@@ -5,20 +5,21 @@
   <p>Mouseion is a web application that allows you easily query a large ontology of all kinds of knowledge. 
     Imagine a structured Wikipedia. 
     The main goal is to enable curious people (like you)!</p>
+    <p>Decide what kind of entity you want to look for and search! I hope the ui explains itself. If not, see below.</p>
+    <ul class="pages">
+      <li><a href="/person">Person</a></li>
+      <li><a href="/events">Event</a></li>
+      <li><a href="/works">Creative Work</a></li>
+      <li><a href="/places">Place</a></li>
+      <li><a href="/organizations">Organization</a></li>
+    </ul>
 </section>
 
 <section>
-  <h2>How to search</h2>
-  <p>Decide what kind of entity you want to look for and search! I hope the ui explains itself. If not, see below.</p>
-  <ul>
-    <li><a href="/person">Person</a></li>
-    <li><a href="/events">Event</a></li>
-    <li><a href="/works">Creative Work</a></li>
-    <li><a href="/places">Place</a></li>
-    <li><a href="/organizations">Organization</a></li>
-  </ul>
+  <details>
+  <summary><h2>How to search</h2></summary>
   <ol>
-    <li>Each page includes input fields for an entities attributes.</li>
+    <li>Each page includes input fields for an entities attributes. Negative year values mean BC.</li>
     <li>The search button at the bottom does the actual search.</li>
     <li>Sorting can be done alphabetically or by importance.</li>
     <li>Importance counts the amount of unique types of references to other entities. It does not mean that one entity is actually more important than others.</li>
@@ -40,10 +41,12 @@
     <li>If you look for entities in Europe, entities that are marked as "only" in Germany ARE targeted by your query.</li> 
     <li>If you look for an entity between the years 1000-1200, entities with NO time information ARE NOT targeted by your query. This is the case for all attributes.</li>
   </ul>
+  </details>
 </section>
 
 <section>
-  <h2>About the data</h2>
+  <details>
+  <summary><h2>About the data</h2></summary>
   <p>Almost all data comes from <a href="https://yago-knowledge.org" target="_blank" rel="noopener noreferrer">YAGO 4.6</a>. 
     Credit goes to <a href="https://suchanek.name/work/publications/iswc-2026-demo-yago.pdf">YAGO 4.6: A Logically Consistent Subset of Wikidata</a>
     by Fabian M. Suchanek, Thomas Bonald, Nikola Dobričić, Marc Jeanmougin and Margherita Necchi (ISWC, 2026). 
@@ -55,6 +58,7 @@
     <li>The hierarchy of types leads to some weird result. For example: Joseph Stalin is the third highest ranked journalist, because he was once an opinion writer, which falls under "Journalist". There are way funnier connections out there.</li>
     <li>Some entities have lacking coverage.</li>
   </ul>
+  </details>
 </section>
 </div>
 {{end}}
