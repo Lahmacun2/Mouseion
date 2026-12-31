@@ -14,6 +14,7 @@ RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
 SUBCLASS = "http://www.w3.org/2000/01/rdf-schema#subClassOf"
 LOCATION = SCHEMA + "location"
 IS_INSIDE = YAGO + "is_inside"
+PART_OF = YAGO + "partOf"
 PLACE_PREDICATES = [SCHEMA + "birthPlace", SCHEMA + "deathPlace", YAGO + "burialPlace"]
 BATCH_SIZE = 2000
 
@@ -77,6 +78,8 @@ class Graph:
         self.continents = instances(endpoint, SCHEMA + "Continent") - BROAD_PLACES
         self.broad = BROAD_PLACES | (instances(endpoint, YAGO + "Supercontinent") - self.continents)
         self.parents = {}
+        self.wholes = {}
+        self.locations = {}
         self.types = {}
         self.closures = {}
 
@@ -98,20 +101,6 @@ class Graph:
     def is_union(self, node):
         return self.has_type(node, self.unions)
 
-    def is_region(self, node):
-        return not self.has_type(node, self.areas) and not self.has_type(node, self.sovereign)
-
-    def can_step(self, node, parent, start):
-        if parent in self.continents:
-            return True
-        if node == start:
-            return True
-        if self.is_union(node) or self.is_region(node):
-            return False
-        if self.has_type(node, self.sovereign):
-            return self.is_union(parent) or self.is_region(parent)
-        return True
-
     def is_allowed(self, node):
         name = node.removeprefix(YAGO)
         if node in self.broad or name.startswith("List_of_") or name.endswith("_generic_instance"):
@@ -128,7 +117,10 @@ class Graph:
     def load(self, starts):
         frontier = set(starts)
         while frontier:
-            self.fetch(self.parents, LOCATION, frontier)
+            self.fetch(self.wholes, PART_OF, frontier)
+            self.fetch(self.locations, LOCATION, frontier)
+            for node in frontier:
+                self.parents[node] = self.wholes[node] or self.locations[node]
             targets = {parent for node in frontier for parent in self.parents[node]}
             self.fetch(self.types, RDF_TYPE, targets | frontier)
             frontier = {
@@ -136,6 +128,14 @@ class Graph:
                 if node not in self.parents and node not in self.continents and self.is_allowed(node)
             }
             print(f"  {len(self.parents)} places read", flush=True)
+
+    def upward(self, node):
+        parents = self.parents.get(node, [])
+        if not self.wholes.get(node):
+            countries = {parent for parent in parents if self.has_type(parent, self.sovereign)}
+            if len(countries) > 1:
+                return [parent for parent in parents if parent not in countries]
+        return parents
 
     def closure(self, first):
         if first not in self.closures:
@@ -145,13 +145,10 @@ class Graph:
                 node = stack.pop()
                 if node in self.continents:
                     continue
-                for parent in self.parents.get(node, []):
-                    if parent in found or not self.is_allowed(parent):
-                        continue
-                    if not self.can_step(node, parent, None):
-                        continue
-                    found.add(parent)
-                    stack.append(parent)
+                for parent in self.upward(node):
+                    if parent not in found and self.is_allowed(parent):
+                        found.add(parent)
+                        stack.append(parent)
             self.closures[first] = frozenset(found)
         return self.closures[first]
 
@@ -184,24 +181,26 @@ def read_places(endpoint, token):
 
 def place_ancestors(graph, endpoint, token):
     places = read_places(endpoint, token)
-    edges = f"?s <{LOCATION}> ?o"
+    edges = f"VALUES ?p {{ <{PART_OF}> <{LOCATION}> }} ?s ?p ?o"
     total = count(endpoint, f"SELECT (COUNT(*) AS ?n) WHERE {{ {edges} }}")
-    print(f"reading {total} location links", flush=True)
-    rows = stream(endpoint, token, f"SELECT ?s ?o WHERE {{ {edges} }} INTERNAL SORT BY ?s")
+    print(f"reading {total} parent links", flush=True)
+    rows = stream(endpoint, token, f"SELECT ?s ?p ?o WHERE {{ {edges} }} INTERNAL SORT BY ?s")
     seen = done = 0
     for start, group in itertools.groupby(rows, key=lambda row: row[0]):
-        direct = [row[1] for row in group]
-        seen += len(direct)
+        links = [(row[1], row[2]) for row in group]
+        seen += len(links)
         if start not in places:
             continue
         places.remove(start)
         done += 1
         if done % 1000000 == 0:
             print(f"  {done} places written", flush=True)
-        yield start, graph.ancestors(start, [node for node in direct if node]) | {start}
+        wholes = [node for predicate, node in links if predicate == PART_OF and node]
+        direct = wholes or [node for predicate, node in links if predicate == LOCATION and node]
+        yield start, graph.ancestors(start, direct) | {start}
     if seen != total:
-        raise SystemExit(f"incomplete export: {seen} of {total} location links")
-    print(f"writing {len(places)} places without a location", flush=True)
+        raise SystemExit(f"incomplete export: {seen} of {total} parent links")
+    print(f"writing {len(places)} places without a parent", flush=True)
     for start in places:
         yield start, {start}
 
@@ -223,7 +222,7 @@ def main():
             print(start.removeprefix(YAGO), "->", ", ".join(sorted(node.removeprefix(YAGO) for node in found)))
         return
 
-    rows = query(args.endpoint, f"SELECT DISTINCT ?o WHERE {{ ?s <{LOCATION}> ?o }}")
+    rows = query(args.endpoint, f"SELECT DISTINCT ?o WHERE {{ VALUES ?p {{ <{PART_OF}> <{LOCATION}> }} ?s ?p ?o }}")
     graph.load({row["o"]["value"] for row in rows if row["o"]["type"] == "uri"})
 
     written = 0

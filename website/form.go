@@ -11,6 +11,7 @@ type searchForm struct {
 	Hierarchy   string
 	Open        []fieldGroup
 	Collapsed   []fieldGroup
+	Examples    []example
 }
 
 func (f searchForm) fields() []field {
@@ -23,7 +24,7 @@ func (f searchForm) fields() []field {
 	return fields
 }
 
-func withSliders(ranked map[string]rankedField, form searchForm) searchForm {
+func withSliders(ranked map[string]bool, form searchForm) searchForm {
 	for _, groups := range [][]fieldGroup{form.Open, form.Collapsed} {
 		for _, g := range groups {
 			for i := range g.Fields {
@@ -44,6 +45,7 @@ func group(title string, names ...string) fieldGroup {
 
 var eventForm = withSliders(eventRankedFields, searchForm{
 	Kind:        "events",
+	Examples:    eventExamples,
 	DefaultType: "Event",
 	Hierarchy:   "event",
 	Open: []fieldGroup{
@@ -56,6 +58,7 @@ var eventForm = withSliders(eventRankedFields, searchForm{
 
 var personForm = withSliders(rankedFields, searchForm{
 	Kind:        "person",
+	Examples:    personExamples,
 	DefaultType: "Person",
 	Hierarchy:   "person",
 	Open: []fieldGroup{
@@ -78,6 +81,7 @@ var personForm = withSliders(rankedFields, searchForm{
 
 var workForm = withSliders(workRankedFields, searchForm{
 	Kind:        "works",
+	Examples:    workExamples,
 	DefaultType: "Creative work",
 	Hierarchy:   "creative-work",
 	Open: []fieldGroup{
@@ -95,6 +99,7 @@ var workForm = withSliders(workRankedFields, searchForm{
 
 var placeForm = withSliders(placeRankedFields, searchForm{
 	Kind:        "places",
+	Examples:    placeExamples,
 	DefaultType: "Place",
 	Hierarchy:   "place",
 	Open: []fieldGroup{
@@ -112,6 +117,7 @@ var placeForm = withSliders(placeRankedFields, searchForm{
 
 var organizationForm = withSliders(organizationRankedFields, searchForm{
 	Kind:        "organizations",
+	Examples:    organizationExamples,
 	DefaultType: "Organization",
 	Hierarchy:   "organization",
 	Open: []fieldGroup{

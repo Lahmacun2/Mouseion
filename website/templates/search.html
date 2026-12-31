@@ -17,6 +17,7 @@
     {{if .Related}}<span class="related" data-field="{{.Name}}"></span>{{end}}
   </p>{{end}}
 {{define "content"}}<p><a href="/{{.Form.Hierarchy}}-hierarchy" target="_blank">{{.Title}} Hierarchy</a> | <a href="/{{.Form.Hierarchy}}-hierarchy-full" target="_blank">{{.Title}} Hierarchy Full</a> <button type="button" id="reset">reset</button></p>
+<p class="examples">Try: {{range .Form.Examples}}<button type="button" class="example" data-query="{{.Query}}">{{.Label}}</button> {{end}}</p>
 <form id="search" data-kind="{{.Form.Kind}}" data-default-type="{{.Form.DefaultType}}">
   {{range $index, $group := .Form.Open}}
   <fieldset>
@@ -27,7 +28,8 @@
   </fieldset>
   {{end}}
   {{if .Form.Collapsed}}
-  <details>
+  <fieldset>
+  <details class="more">
   <summary>More filters</summary>
   {{range .Form.Collapsed}}
   <details>
@@ -36,6 +38,7 @@
   </details>
   {{end}}
   </details>
+  </fieldset>
   {{end}}
   <div id="actions">
   <label><span class="name">sort by</span>
@@ -67,6 +70,37 @@
     const list = $("#" + input.attr("list"));
     let timer;
     let request;
+    const warning = $("<span>", { class: "warning" }).text("not a valid input");
+    let check;
+
+    function clearCheck() {
+      if (check) {
+        check.abort();
+      }
+      input.removeData("check").removeClass("invalid");
+      warning.detach();
+    }
+
+    input.on("input", clearCheck);
+    input.on("change", function () {
+      clearCheck();
+      const value = input.val().trim();
+      if (value.length < 2) {
+        return;
+      }
+      check = $.getJSON("/api/suggest", { kind: kind, field: input.attr("name"), q: value })
+        .done(suggestions => {
+          const upper = value.toUpperCase();
+          const match = suggestions.includes(value) ? value : suggestions.find(suggestion => suggestion.toUpperCase() === upper);
+          if (match === undefined) {
+            input.addClass("invalid").closest("label").after(warning);
+          } else if (match !== input.val()) {
+            input.val(match).trigger("change");
+          }
+        });
+      input.data("check", check);
+    });
+
     input.on("input", function () {
       clearTimeout(timer);
       if (request) {
@@ -221,11 +255,38 @@
 
   $("#search").on("submit", function (event) {
     event.preventDefault();
-    searchInputs = $(this).serializeArray().filter(input => input.value.trim() !== "");
-    if (!searchInputs.some(input => input.name === "type")) {
-      searchInputs.push({ name: "type", value: $(this).data("default-type") });
-    }
-    $("#pages").empty();
-    search(1);
+    const form = $(this);
+    const checks = $(".suggest").toArray().map(input => $(input).data("check")).filter(Boolean);
+    $.when(...checks).always(function () {
+      searchInputs = form.serializeArray().filter(input => input.value.trim() !== "");
+      if (!searchInputs.some(input => input.name === "type")) {
+        searchInputs.push({ name: "type", value: form.data("default-type") });
+      }
+      $("#pages").empty();
+      search(1);
+    });
   });
+
+  function fill(query) {
+    $("#reset").trigger("click");
+    let filled = false;
+    new URLSearchParams(query).forEach((value, name) => {
+      const field = $("#search").find("input, select").filter((_, element) => element.name === name);
+      if (field.length === 0) {
+        return;
+      }
+      filled = true;
+      field.val(value).parents("details").prop("open", true);
+      field.filter("input").trigger("change");
+    });
+    if (filled) {
+      $("#search").trigger("submit");
+    }
+  }
+
+  $(".example").on("click", function () {
+    fill($(this).attr("data-query"));
+  });
+
+  fill(location.search);
 </script>{{end}}

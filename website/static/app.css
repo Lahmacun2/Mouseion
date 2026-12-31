@@ -374,3 +374,40 @@ footer {
 #reset {
   margin: 2px 2px 2px 1em;
 }
+
+input[type=text].invalid {
+  border: 2px solid var(--error-color);
+}
+
+.warning {
+  color: var(--error-color);
+  margin: 0 4px;
+}
+
+.examples button {
+  margin: 2px;
+  color: var(--search-color);
+}
+
+.examples button:hover:not(:disabled) {
+  color: var(--search-color);
+  border-color: var(--search-color);
+}
+
+.home ul.examples a {
+  color: var(--search-color);
+  border-color: var(--search-color);
+}
+
+.home ul.examples a:hover {
+  background-color: var(--search-color);
+  color: var(--invert-font-color);
+}
+
+.more summary {
+  margin: 8px;
+}
+
+.more details {
+  padding-left: 3ch;
+}

@@ -1,6 +1,9 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+	"strings"
+)
 
 type pageKind struct {
 	name     string
@@ -9,7 +12,7 @@ type pageKind struct {
 	rootName string
 	flag     string
 	fields   []field
-	ranked   map[string]rankedField
+	ranked   map[string]bool
 }
 
 var personKind = pageKind{
@@ -81,4 +84,18 @@ func (k pageKind) typeFilter(name string) string {
 		return " AND " + k.flag + " = 1"
 	}
 	return ""
+}
+
+func (k pageKind) amount(name string) string {
+	if name == "type" {
+		return "amount"
+	}
+	return "amount_" + strings.TrimPrefix(k.flag, "is_")
+}
+
+func (k pageKind) valueFilter(name string) string {
+	if name == "type" {
+		return k.typeFilter(name)
+	}
+	return " AND " + k.amount(name) + " > 0"
 }

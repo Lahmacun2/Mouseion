@@ -8,3 +8,4 @@ wikienv/
 /context_markdowns/
 /epstein_files/
 /recreate_db_scripts/
+!/recreate_db_scripts/reproduce

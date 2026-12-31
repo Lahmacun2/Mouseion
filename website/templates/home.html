@@ -2,9 +2,12 @@
 <div class="home">
 <section>
   <h2>What is this?</h2>
-  <p>Mouseion is a web application that allows you easily query a large ontology of all kinds of knowledge. 
-    Imagine a structured Wikipedia. 
-    The main goal is to enable curious people (like you)!</p>
+  <p>Mouseion helps you discover little-known people and things from the past. Combine a few filters and see who or what turns up! Everything green is clickable.</p>
+  <p>Try one:</p>
+  <ul class="pages examples">
+    {{range .Form}}<li><a href="{{.Link}}">{{.Label}}</a></li>
+    {{end}}
+  </ul>
     <p>Decide what kind of entity you want to look for and search! I hope the ui explains itself. If not, see below.</p>
     <ul class="pages">
       <li><a href="/person">Person</a></li>

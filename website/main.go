@@ -43,7 +43,7 @@ func page(title, file string, form any) http.HandlerFunc {
 func (s *server) routes() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /robots.txt", robots)
-	mux.HandleFunc("GET /{$}", page("Mouseion", "home.html", nil))
+	mux.HandleFunc("GET /{$}", page("Mouseion", "home.html", homeExamples))
 	mux.HandleFunc("GET /legalnotice", page("Legal Notice", "legalnotice.html", nil))
 	mux.HandleFunc("GET /privacypolicy", page("Privacy Policy", "privacypolicy.html", nil))
 	mux.HandleFunc("GET /person", page("Person", "search.html", personForm))

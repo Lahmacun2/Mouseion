@@ -33,10 +33,10 @@ func (s *server) suggest(w http.ResponseWriter, r *http.Request) {
 		column = "value"
 	}
 	query := `SELECT ` + column + ` FROM "` + name + `"` +
-		` WHERE ` + column + ` COLLATE NOCASE >= ? AND ` + column + ` COLLATE NOCASE < ?` + kind.typeFilter(name) +
-		` GROUP BY ` + column + ` ORDER BY SUM(amount) DESC LIMIT ?`
+		` WHERE ` + column + ` COLLATE NOCASE >= ? AND ` + column + ` COLLATE NOCASE < ?` + kind.valueFilter(name) +
+		` GROUP BY ` + column + ` ORDER BY ` + column + ` = ? COLLATE NOCASE DESC, SUM(` + kind.amount(name) + `) DESC LIMIT ?`
 
-	rows, err := s.db.QueryContext(r.Context(), query, prefix, prefix+string(utf8.MaxRune), suggestLimit)
+	rows, err := s.db.QueryContext(r.Context(), query, prefix, prefix+string(utf8.MaxRune), prefix, suggestLimit)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "sqlite query failed", err)
 		return

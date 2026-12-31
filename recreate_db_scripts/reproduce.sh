@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds the data: YAGO 4.6 download -> event, person, place and creative work type triples -> QLever index -> QLever server -> SQLite database -> indexes -> is_inside triples and connection counts -> re-index -> SQLite hierarchy tables.
+# Rebuilds the data: YAGO 4.6 download -> event, person, place and creative work type triples -> QLever index -> QLever server -> SQLite database -> indexes -> is_inside triples and connection counts -> re-index -> SQLite hierarchy tables -> value counts per page kind.
 # Usage: bash recreate_db_scripts/reproduce.sh [--reindex]
 # Needs: qlever 0.7.0 (qlever-control and qlever-bin), sqlite3, python3 with venv, curl, unzip.
 # Resources: up to 30 GB RAM for queries (see ontology_db/Qleverfile) and at least 30 GB of free disk space.
@@ -139,6 +139,9 @@ fi
 
 step "creating the SQLite hierarchy tables"
 "$VENV/bin/python" recreate_db_scripts/create_hierarchy_db.py --db "$DB" --endpoint "$ENDPOINT"
+
+step "counting values per page kind"
+"$VENV/bin/python" recreate_db_scripts/add_kind_counts.py --db "$DB" --endpoint "$ENDPOINT"
 
 step "done"
 sqlite3 "$DB" "SELECT count(*) || ' predicates' FROM table_navigation; SELECT count(*) || ' indexes' FROM sqlite_master WHERE type = 'index';"

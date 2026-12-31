@@ -70,15 +70,19 @@ func (s *server) randomValue(w http.ResponseWriter, r *http.Request, name string
 	if isTextField(name) || isRangeField(name) {
 		column, filter = "value", ""
 	}
-	filter += " AND amount > 0"
+	kind := kindOf(r)
+	filter += " AND " + kind.amount(name) + " > 0" + kind.typeFilter(name)
 
-	var maxID int64
-	if err := s.db.QueryRowContext(r.Context(), `SELECT max(id) FROM "`+name+`"`).Scan(&maxID); err != nil {
+	var maxID sql.NullInt64
+	if err := s.db.QueryRowContext(r.Context(), `SELECT max(id) FROM "`+name+`" WHERE 1`+filter).Scan(&maxID); err != nil {
 		writeError(w, http.StatusInternalServerError, "sqlite query failed", err)
 		return "", false
 	}
+	if !maxID.Valid {
+		return "", true
+	}
 	var value sql.NullString
-	err := s.db.QueryRowContext(r.Context(), `SELECT `+column+` FROM "`+name+`" WHERE id >= ?`+filter+kindOf(r).typeFilter(name)+` ORDER BY id LIMIT 1`, rand.Int64N(maxID)+1).Scan(&value)
+	err := s.db.QueryRowContext(r.Context(), `SELECT `+column+` FROM "`+name+`" WHERE id >= ?`+filter+` ORDER BY id LIMIT 1`, rand.Int64N(maxID.Int64)+1).Scan(&value)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		writeError(w, http.StatusInternalServerError, "sqlite read failed", err)
 		return "", false

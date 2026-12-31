@@ -13,7 +13,7 @@ PREFIX yago: <http://yago-knowledge.org/resource/>
 """
 TYPE_ROOTS = {"is_person": "schema:Person", "is_event": "schema:Event", "is_creative_work": "schema:CreativeWork", "is_place": "schema:Place", "is_organization": "schema:Organization"}
 PLACE_FIELDS = ["birthPlace", "deathPlace", "burialPlace", "location", "locationCreated"]
-PLACE_EDGE = "?c schema:location ?p . ?c yago:is_inside ?p . FILTER(?c != ?p)"
+PLACE_EDGE = "?c (schema:location|yago:partOf) ?p . ?c yago:is_inside ?p . FILTER(?c != ?p)"
 LABEL_BATCH = 5000
 
 

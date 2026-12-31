@@ -26,7 +26,7 @@ Needs `qlever` 0.7.0, `sqlite3`, `python3`, `curl` and `unzip`, and at least 30 
 bash recreate_db_scripts/reproduce.sh
 ```
 
-It downloads YAGO, creates the event, person, place and creative work type triples, indexes, starts QLever, builds SQLite, adds the other two sets of triples below and re-indexes once. With an existing index, missing type triples are added and indexed first. The last step builds the SQLite hierarchy tables.
+It downloads YAGO, creates the event, person, place and creative work type triples, indexes, starts QLever, builds SQLite, adds the other two sets of triples below and re-indexes once. With an existing index, missing type triples are added and indexed first. The last steps build the SQLite hierarchy tables and count the values per page kind.
 
 - Indexing is skipped if an index exists. `--reindex` forces it.
 - A set of triples is skipped if its zip file is in `ontology_db/`. Delete the zip to recreate it.
@@ -47,6 +47,7 @@ After re-indexing by hand, always restart the server (`qlever stop && qlever sta
 |---|---|
 | `reproduce.sh` | Runs the rebuild |
 | `create_value_db.py` | Builds SQLite; `--types-only` only updates the `type` flags |
+| `add_kind_counts.py` | Adds `amount_person`, `amount_event`, ... to the value tables; run after `create_value_db.py`, needs `is_inside` in the index |
 | `create_indexes.sql` | SQLite autocomplete indexes |
 | `create_hierarchy_db.py` | Builds `type_parent`, `place` and `place_parent` for the broader/narrower buttons; adds missing parent types with `amount = 0` |
 | `top_events.txt` | Event and type per line, assigned from names and descriptions; delete the zip after editing |

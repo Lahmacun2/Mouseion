@@ -21,16 +21,18 @@ func isRelatedField(name string) bool {
 
 func relatedQuery(kind pageKind, name, from, to string) string {
 	table, links, filter := "place", "place_parent", ""
-	amount := `TOTAL((SELECT SUM(amount) FROM "` + name + `" WHERE value = o.value))`
+	amount := `TOTAL((SELECT SUM(` + kind.amount(name) + `) FROM "` + name + `" WHERE value = o.value))`
+	having := ` HAVING ` + amount + ` > 0`
 	if name == "type" {
 		table, links, filter = "type", "type_parent", kind.typeFilter(name)
 		amount = "SUM(o.amount)"
+		having = ""
 	}
 	return `SELECT o.label FROM "` + table + `" o WHERE o.id IN (` +
 		`SELECT l.` + to + ` FROM "` + table + `" i JOIN "` + links + `" l ON l.` + from + ` = i.id` +
 		` WHERE i.label COLLATE NOCASE = ?1 AND i.label = ?1)` +
 		` AND o.label IS NOT NULL AND o.label != ?1` + filter +
-		` GROUP BY o.label ORDER BY ` + amount + ` DESC, o.label LIMIT ?2`
+		` GROUP BY o.label` + having + ` ORDER BY ` + amount + ` DESC, o.label LIMIT ?2`
 }
 
 func (s *server) relatedLabels(r *http.Request, query, value string, limit int) ([]string, error) {
