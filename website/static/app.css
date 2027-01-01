@@ -411,3 +411,28 @@ input[type=text].invalid {
 .more details {
   padding-left: 3ch;
 }
+
+.home form.wikipedia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.home form.wikipedia label {
+  flex-basis: 100%;
+}
+
+.fixed {
+  display: block;
+  margin-top: 10px;
+}
+
+.fixed button {
+  color: color-mix(in srgb, var(--search-color) 65%, var(--background-color));
+}
+
+.fixed button:hover:not(:disabled) {
+  color: var(--search-color);
+  border-color: var(--search-color);
+}

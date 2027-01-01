@@ -11,6 +11,22 @@ import (
 
 const searchLimit = 20
 
+func resultLimit(values map[string][]string) (int, error) {
+	inputs, ok := values["limit"]
+	if !ok {
+		return searchLimit, nil
+	}
+	switch inputs[0] {
+	case "5":
+		return 5, nil
+	case "10":
+		return 10, nil
+	case "20":
+		return 20, nil
+	}
+	return 0, errors.New("limit must be 5, 10 or 20")
+}
+
 const maxPage = 1000000
 
 type field struct {
@@ -117,6 +133,13 @@ func buildSearchQuery(kind pageKind, values map[string][]string) (query string, 
 			return "", errors.New("sort must be alphabetical or importance")
 		}
 	}
+	limit, err := resultLimit(values)
+	if err != nil {
+		return "", err
+	}
+	if _, ok := values["limit"]; ok {
+		known++
+	}
 	for i, f := range kind.fields {
 		if f.Range {
 			clause, count, err := yearRange(values, subject, f, "?v"+strconv.Itoa(i))
@@ -172,7 +195,7 @@ func buildSearchQuery(kind pageKind, values map[string][]string) (query string, 
 		selected, sorting = subject+" ?connections", " ORDER BY DESC(?connections) "+subject
 	}
 	inner := "SELECT DISTINCT " + selected + " WHERE {\n" + where.String() + "}" + sorting +
-		" LIMIT " + strconv.Itoa(searchLimit+1) + " OFFSET " + strconv.Itoa((page-1)*searchLimit)
+		" LIMIT " + strconv.Itoa(limit+1) + " OFFSET " + strconv.Itoa((page-1)*limit)
 	query = prefixHeader() + "SELECT " + subject + " ?comment WHERE {\n  { " + inner + " }\n" +
 		"  OPTIONAL { " + subject + " rdfs:comment ?comment . FILTER(LANG(?comment) = \"en\") }\n}" + sorting
 	return query, nil
@@ -200,6 +223,12 @@ func (s *server) organizations(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) search(w http.ResponseWriter, r *http.Request, kind pageKind) {
 	query, err := buildSearchQuery(kind, r.URL.Query())
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+
+	limit, err := resultLimit(r.URL.Query())
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
@@ -236,10 +265,10 @@ func (s *server) search(w http.ResponseWriter, r *http.Request, kind pageKind) {
 			comments[iri] = comment.Value
 		}
 	}
-	more := len(iris) > searchLimit
+	more := len(iris) > limit
 	if more {
-		delete(comments, iris[searchLimit])
-		iris = iris[:searchLimit]
+		delete(comments, iris[limit])
+		iris = iris[:limit]
 	}
 	s.logs.search(kind, r.URL.Query())
 	writeJSON(w, http.StatusOK, map[string]any{kind.name: iris, "comments": comments, "more": more, "query": query})

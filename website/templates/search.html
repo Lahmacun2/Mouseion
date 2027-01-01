@@ -15,6 +15,7 @@
     </span>
     {{end}}
     {{if .Related}}<span class="related" data-field="{{.Name}}"></span>{{end}}
+    {{if eq .Name "gender"}}<span class="fixed"><button type="button" data-value="Male (gender)">Male</button> <button type="button" data-value="Female (gender)">Female</button></span>{{end}}
   </p>{{end}}
 {{define "content"}}<p><a href="/{{.Form.Hierarchy}}-hierarchy" target="_blank">{{.Title}} Hierarchy</a> | <a href="/{{.Form.Hierarchy}}-hierarchy-full" target="_blank">{{.Title}} Hierarchy Full</a> <button type="button" id="reset">reset</button></p>
 <p class="examples">Try: {{range .Form.Examples}}<button type="button" class="example" data-query="{{.Query}}">{{.Label}}</button> {{end}}</p>
@@ -45,6 +46,13 @@
     <select name="sort">
       <option value="alphabetical">Alphabetical</option>
       <option value="importance">Importance</option>
+    </select>
+  </label>
+  <label><span class="name">results</span>
+    <select name="limit">
+      <option value="5" selected>5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
     </select>
   </label>
   <button type="submit">Search</button>
@@ -136,6 +144,10 @@
       .fail(xhr => $("#status").text(xhr.responseJSON ? xhr.responseJSON.error : "request failed"));
   });
 
+  $(".fixed button").on("click", function () {
+    $(this).closest("p").find("input[type=text]").val($(this).attr("data-value")).trigger("change");
+  });
+
   $(".range-from").on("input", function () {
     $(this).next("output").text(this.value + "%");
   });
@@ -209,11 +221,10 @@
     add("next", current + 1, !more);
   }
 
-  function search(page) {
+  function search(page, scroll) {
     if (searchRequest) {
       searchRequest.abort();
     }
-    $("#results").prop("hidden", true).find("tbody").empty();
     $("#pages button").prop("disabled", true);
     $("#status").text("searching...");
     searchRequest = $.getJSON("/api/" + kind, $.param(searchInputs.concat({ name: "page", value: page })))
@@ -221,6 +232,7 @@
         console.log(data);
         $("#status").text(data[kind].length === 0 ? "no results" : "page " + page);
         showPages(page, data.more);
+        $("#results tbody").empty();
         data[kind].forEach(entity => {
           const button = $("<button>", { type: "button" }).text("open").on("click", () => window.open("/entity?" + $.param({ iri: entity }), "_blank"));
           $("<tr>").append(
@@ -230,10 +242,14 @@
           ).appendTo("#results tbody");
         });
         $("#results").prop("hidden", data[kind].length === 0);
+        if (scroll) {
+          $("html, body").stop().animate({ scrollTop: $("#pages").offset().top }, 500);
+        }
       })
       .fail((xhr, reason) => {
         if (reason !== "abort") {
           $("#pages").empty();
+          $("#results").prop("hidden", true).find("tbody").empty();
           $("#status").text(xhr.responseJSON ? xhr.responseJSON.error : "request failed");
         }
       });
@@ -263,7 +279,7 @@
         searchInputs.push({ name: "type", value: form.data("default-type") });
       }
       $("#pages").empty();
-      search(1);
+      search(1, true);
     });
   });
 

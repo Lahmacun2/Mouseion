@@ -2,7 +2,7 @@
 <div class="home">
 <section>
   <h2>What is this?</h2>
-  <p>Mouseion helps you discover little-known people and things from the past. Combine a few filters and see who or what turns up! Everything green is clickable.</p>
+  <p>Mouseion helps you discover little-known people and things from the past. Combine a few filters and see who or what turns up!</p>
   <p>Try one:</p>
   <ul class="pages examples">
     {{range .Form}}<li><a href="{{.Link}}">{{.Label}}</a></li>
@@ -16,6 +16,11 @@
       <li><a href="/places">Place</a></li>
       <li><a href="/organizations">Organization</a></li>
     </ul>
+    <form class="wikipedia" action="/entity" method="get" target="_blank">
+      <label for="wikipedia">Alternatively search by Wikipedia article:</label>
+      <input type="text" id="wikipedia" name="wikipedia" size="36" placeholder="Wikipedia url" pattern="\s*(https?://)?[a-zA-Z0-9\-]+(\.m)?\.wikipedia\.org/wiki/.+" title="A Wikipedia article link, such as https://en.wikipedia.org/wiki/Ulm" required>
+      <button type="submit">Search</button>
+    </form>
 </section>
 
 <section>
